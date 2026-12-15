@@ -1,0 +1,29 @@
+{
+  "id": "results-ok-enroll",
+  "kind": "pure",
+  "group": "results",
+  "description": "status ok, type enroll.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "result.v1",
+    "document": {
+      "ver": 1,
+      "action_id": "uk-1-k3f9q2abcd-f7ee9834-96cf-43d7-be7b-fb1a451d5aed",
+      "type": "enroll",
+      "vault_key": "uk-1-k3f9q2abcd-88f7a60e-221b-414c-ace4-e05ed9cd7f65",
+      "status": "ok",
+      "code": null,
+      "processed_at": "2027-01-15T09:03:00.000Z",
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+      "enroll": {
+        "hand": "left",
+        "templates_stored": 5
+      }
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

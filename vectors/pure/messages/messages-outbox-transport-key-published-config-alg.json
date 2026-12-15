@@ -1,0 +1,26 @@
+{
+  "id": "messages-outbox-transport-key-published-config-alg",
+  "kind": "pure",
+  "group": "messages",
+  "description": "transport_key_published with the config's constant alg; the key's own alg is RSA-OAEP-256 (review B2.5).",
+  "inputs": {
+    "operation": "validate",
+    "schema": "outbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "transport_key_published",
+      "vault_id": "vlt_test0vt0a00000000000000000",
+      "kid": "vlt_test0vt0a00000000000000000:t1",
+      "alg": "RSA-OAEP-256+A256GCM",
+      "public_key": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAr27s2Olra3ZxampZtSyLPQaMobzI5QGZ4ubRkVA3GT4ZwIH3l2fQtGbLB3UVRh8lDgm4BgkYyoh6rHIFmpcv8-LQuw3Kur8NPaOTwzambrMJXdyewocft5Yqwvks9EpjbDAgxE51JzUwrkuh1Cobrp1VhtKYWqwmuQiKX0mUmfonatu7BUaVb7dxFiDKs9kOlrTWL18BNfSi0ewlBDWOfVe_rdvZWQKK2S9yrf4G6ksVAVcvFWoFR2mzhwr57ofTsqY0fFCOJUoyMIcrTjiA6uPkqkUxkHd_qUvkxlJytH9jrqk4QoDxbIusAxufkdWyK__pTHPeAIUHbGVVJe2LL-rXAG1EfZXmOif7fl-suLuacKwBIprvqzNCA0GerGuNQZKwLAsoRDuW4-NnRF0gm-w9JaokbcmjrA1pMrWd6RrQ9irbMPUwvmNxvYqw1y29LxEgz5zNXw4tUXYQ8NIN4rRs2eZhUyIkrHfTxfSahFagoq8azda7Ws0wmfKtPEulAgMBAAE",
+      "signature": null,
+      "published_at": "2027-01-15T09:02:00.000Z",
+      "command_id": "41027a95-cebb-4182-b536-96f0e265f589"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false
+    }
+  }
+}

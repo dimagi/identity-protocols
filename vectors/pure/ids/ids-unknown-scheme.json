@@ -1,0 +1,20 @@
+{
+  "id": "ids-unknown-scheme",
+  "kind": "pure",
+  "group": "ids",
+  "description": "Scheme zz-9 isn't in the registry (step 2), checked before the body is parsed.",
+  "inputs": {
+    "operation": "parse_id",
+    "id": "zz-9-k3f9q2abcd-1b4e28ba-2fa1-41d2-883f-0016d3cca427",
+    "id_schemes": [
+      "uk-1"
+    ]
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "ID_SCHEME_UNKNOWN",
+      "step": 2
+    }
+  }
+}

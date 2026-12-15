@@ -1,0 +1,20 @@
+{
+  "id": "ids-scheme-not-allowed",
+  "kind": "pure",
+  "group": "ids",
+  "description": "uk-1 is registered, but this Application's id_schemes don't allow it (step 2).",
+  "inputs": {
+    "operation": "parse_id",
+    "id": "uk-1-k3f9q2abcd-1b4e28ba-2fa1-41d2-883f-0016d3cca427",
+    "id_schemes": [
+      "uk-2"
+    ]
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "ID_SCHEME_UNKNOWN",
+      "step": 2
+    }
+  }
+}

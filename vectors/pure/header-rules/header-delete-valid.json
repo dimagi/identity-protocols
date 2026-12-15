@@ -1,0 +1,33 @@
+{
+  "id": "header-delete-valid",
+  "kind": "pure",
+  "group": "header-rules",
+  "description": "A valid delete header: no consent_ref and neither hash.",
+  "inputs": {
+    "operation": "check_header",
+    "envelope": "eyJhbGciOiJSU0EtT0FFUC0yNTYiLCJlbmMiOiJBMjU2R0NNIiwia2lkIjoidmx0X3Rlc3QwdnQwYTAwMDAwMDAwMDAwMDAwMDAwOnQxIiwidHlwIjoiaWRlbnRpdHktYWN0aW9uIiwiY3R5IjoiYXBwbGljYXRpb24vanNvbiIsInZlciI6MSwidHlwZSI6ImRlbGV0ZSIsImFjdGlvbl9pZCI6InVrLTEtazNmOXEyYWJjZC1jOThjMmQxYy00MTM4LTRjYmEtODVkNS0xMDIxYjMxYWE0MGUiLCJhcHBsaWNhdGlvbl9pZCI6ImFwcF90ZXN0MGFwcDBhMDAwMDAwMDAwMDAwMDAwMCIsInZhdWx0X2tleSI6InVrLTEtbTd3eDR0cnMyZS01NzY2NzRiNS05Njc5LTQwMDQtOWIxYi1lYmViOGE1MmQ4NjIiLCJjb250ZXh0Ijp7ImZvcm1faW5zdGFuY2VfaWQiOiJiMGE4MGJjZC00NWJhLTRiNDEtYjg4NC1lMDIzYWM0NGNhNzQiLCJjYXNlX2lkIjoiOWYxNWFkYzgtZjY0OC00MjJjLTg1OWMtYjU0ZDdlZWU4YmI5IiwiY3JlYXRlZF9hdCI6IjIwMjctMDEtMTVUMDg6NTU6MDAuMDAwWiJ9LCJhdHRhY2htZW50cyI6W119.XJi9zc4HtwhDXCkp3IayHdTvWphefT9vQt6K_4kl2rIMQQdbcBahPzGabQd_xqTGR6MjeBxgaYRb10iwYsfR_3lPmLM-vulHA2iUU5h0XjwZSy5QGpUrAIzZoj_NLjwPB_ipDesTGPLqf1d5q_J15pWh7YL_WvxJIrNhLKVF1hezG-QYF0sUmT8myHW4eJI6_cZAkFAu7pRCpjG26_H8dCOah39gEWyNjgokFECSnkkrHAB0lrUXwyzzGsL1QrZ5gcFG-5v2edUilHp_aoGcRJAJw0xAfVylK6cSMjHU5FpY2bkNIsid_7A5i1OOStBHzD3pYnOmG3Pb3q9lFVE_VzgGckcJKZiExeTGaXcVdZ6XIbaaqgiSMk8SUAJv-kBO4ObSOpZyBZIze1Xsfho6Ew6RDHGll3X5ZrDtoI65lbUjXT3yX9SlWPh5a4BTNf3wLlIi1cHm9Bvc6hl2-THODin5m6baIG8mRQSJcDVHn7e_W6EujLp-sq6bIYsk_QIj.TsUC4vtRo-D53Xy-.ZR8cG3RGLgizl5RH_pnkcvrg9FwfIAh4gKIJGKzhmhntGhwx8mg.hw0vCpRzDBRZolEUohL0PA"
+  },
+  "expect": {
+    "library": {
+      "ok": true,
+      "header": {
+        "alg": "RSA-OAEP-256",
+        "enc": "A256GCM",
+        "kid": "vlt_test0vt0a00000000000000000:t1",
+        "typ": "identity-action",
+        "cty": "application/json",
+        "ver": 1,
+        "type": "delete",
+        "action_id": "uk-1-k3f9q2abcd-c98c2d1c-4138-4cba-85d5-1021b31aa40e",
+        "application_id": "app_test0app0a0000000000000000",
+        "vault_key": "uk-1-m7wx4trs2e-576674b5-9679-4004-9b1b-ebeb8a52d862",
+        "context": {
+          "form_instance_id": "b0a80bcd-45ba-4b41-b884-e023ac44ca74",
+          "case_id": "9f15adc8-f648-422c-859c-b54d7eee8bb9",
+          "created_at": "2027-01-15T08:55:00.000Z"
+        },
+        "attachments": []
+      }
+    }
+  }
+}

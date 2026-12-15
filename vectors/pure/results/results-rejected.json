@@ -1,0 +1,24 @@
+{
+  "id": "results-rejected",
+  "kind": "pure",
+  "group": "results",
+  "description": "status rejected with a code: a verify of the wrong hand.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "result.v1",
+    "document": {
+      "ver": 1,
+      "action_id": "uk-1-k3f9q2abcd-6cb0d5d6-983e-4f81-8f7e-1715e0d7c07a",
+      "type": "verify",
+      "vault_key": "uk-1-k3f9q2abcd-88f7a60e-221b-414c-ace4-e05ed9cd7f65",
+      "status": "rejected",
+      "code": "HAND_MISMATCH",
+      "processed_at": "2027-01-15T09:03:00.000Z"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

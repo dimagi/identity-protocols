@@ -1,0 +1,25 @@
+{
+  "id": "messages-outbox-command-result-error",
+  "kind": "pure",
+  "group": "messages",
+  "description": "A command that failed permanently: status error.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "outbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "command_result",
+      "command_id": "41027a95-cebb-4182-b536-96f0e265f589",
+      "command": "create_vault",
+      "status": "error",
+      "code": null,
+      "processed_at": "2027-01-15T09:02:00.000Z",
+      "result": null
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

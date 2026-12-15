@@ -1,0 +1,24 @@
+{
+  "id": "ids-uk1-valid",
+  "kind": "pure",
+  "group": "ids",
+  "description": "05 \u00a71.2's example: a valid uk-1 ID. The slug is the UUID.",
+  "inputs": {
+    "operation": "parse_id",
+    "id": "uk-1-k3f9q2abcd-1b4e28ba-2fa1-41d2-883f-0016d3cca427",
+    "id_schemes": [
+      "uk-1"
+    ]
+  },
+  "expect": {
+    "library": {
+      "ok": true,
+      "scheme": "uk-1",
+      "slug": "1b4e28ba-2fa1-41d2-883f-0016d3cca427",
+      "parsed": {
+        "uaid": "k3f9q2abcd",
+        "uuid": "1b4e28ba-2fa1-41d2-883f-0016d3cca427"
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "id": "records-delete-valid",
+  "kind": "pure",
+  "group": "records",
+  "description": "A valid delete record.",
+  "inputs": {
+    "operation": "check_record",
+    "type": "delete",
+    "record": "{\"ver\":1,\"reason\":\"consent_withdrawn\"}",
+    "header_model_sha256": null
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

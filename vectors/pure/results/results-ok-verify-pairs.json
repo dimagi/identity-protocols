@@ -1,0 +1,48 @@
+{
+  "id": "results-ok-verify-pairs",
+  "kind": "pure",
+  "group": "results",
+  "description": "status ok, type verify, with pairs (05 \u00a76's example shape).",
+  "inputs": {
+    "operation": "validate",
+    "schema": "result.v1",
+    "document": {
+      "ver": 1,
+      "action_id": "uk-1-k3f9q2abcd-6cb0d5d6-983e-4f81-8f7e-1715e0d7c07a",
+      "type": "verify",
+      "vault_key": "uk-1-k3f9q2abcd-88f7a60e-221b-414c-ace4-e05ed9cd7f65",
+      "status": "ok",
+      "code": null,
+      "processed_at": "2027-01-15T09:03:00.000Z",
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+      "verify": {
+        "decision": "match",
+        "score": 0.4123,
+        "threshold": 0.5,
+        "pairs": [
+          {
+            "sample": 0,
+            "pose": {
+              "rotation": 0,
+              "scale": 1.0
+            },
+            "score": 0.3517
+          },
+          {
+            "sample": 0,
+            "pose": {
+              "rotation": 90,
+              "scale": 1.0
+            },
+            "score": 0.4123
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

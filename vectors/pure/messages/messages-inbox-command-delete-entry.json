@@ -1,0 +1,32 @@
+{
+  "id": "messages-inbox-command-delete-entry",
+  "kind": "pure",
+  "group": "messages",
+  "description": "An inbox delete_entry command.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "inbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "command",
+      "command_id": "a2579c14-316e-43ee-bb89-0e6b5f4bf075",
+      "command": "delete_entry",
+      "issued_at": "2027-01-15T09:01:00.000Z",
+      "issued_by": {
+        "kind": "personalid_admin",
+        "ref": "1"
+      },
+      "args": {
+        "vault_id": "vlt_test0vt0a00000000000000000",
+        "application_id": "app_test0app0a0000000000000000",
+        "vault_key": "uk-1-k3f9q2abcd-67d596f7-6a17-4471-816a-5e3e3c59745f",
+        "reason": "consent_withdrawn"
+      }
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

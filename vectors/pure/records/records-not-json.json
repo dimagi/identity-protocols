@@ -1,0 +1,18 @@
+{
+  "id": "records-not-json",
+  "kind": "pure",
+  "group": "records",
+  "description": "Plaintext that isn't JSON.",
+  "inputs": {
+    "operation": "check_record",
+    "type": "enroll",
+    "record": "not json",
+    "header_model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b"
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "RECORD_INVALID"
+    }
+  }
+}

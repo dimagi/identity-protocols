@@ -1,0 +1,29 @@
+{
+  "id": "messages-inbox-flag-unflagged-code",
+  "kind": "pure",
+  "group": "messages",
+  "description": "A flag notice with KEY_UNKNOWN, which isn't a flagged code.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "inbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "flag",
+      "flag_id": "84dd4701-c4fa-41e7-a366-6d7b70408495",
+      "code": "KEY_UNKNOWN",
+      "vault_id": "vlt_test0vt0a00000000000000000",
+      "application_id": "app_test0app0a0000000000000000",
+      "submitter_uaid": "m7wx4trs2e",
+      "received_at": "2027-01-15T09:01:00.000Z",
+      "action_type": "enroll",
+      "action_id": "uk-1-k3f9q2abcd-3e00a28b-49c0-4440-a57a-b42524127f48",
+      "vault_key": "uk-1-k3f9q2abcd-67d596f7-6a17-4471-816a-5e3e3c59745f",
+      "envelope_sha256": "fadd45075f53a9b67980647137363bf681d8ed0eeab249f9eae804ed9e9c844a"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false
+    }
+  }
+}

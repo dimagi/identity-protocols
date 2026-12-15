@@ -1,0 +1,20 @@
+{
+  "id": "ids-uaid-too-short",
+  "kind": "pure",
+  "group": "ids",
+  "description": "A 9-character uaid (step 3).",
+  "inputs": {
+    "operation": "parse_id",
+    "id": "uk-1-k3f9q2abc-1b4e28ba-2fa1-41d2-883f-0016d3cca427",
+    "id_schemes": [
+      "uk-1"
+    ]
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "ID_MALFORMED",
+      "step": 3
+    }
+  }
+}

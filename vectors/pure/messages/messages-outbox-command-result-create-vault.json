@@ -1,0 +1,27 @@
+{
+  "id": "messages-outbox-command-result-create-vault",
+  "kind": "pure",
+  "group": "messages",
+  "description": "The vault's ok command_result for create_vault, with its result shape.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "outbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "command_result",
+      "command_id": "41027a95-cebb-4182-b536-96f0e265f589",
+      "command": "create_vault",
+      "status": "ok",
+      "code": null,
+      "processed_at": "2027-01-15T09:02:00.000Z",
+      "result": {
+        "kid": "vlt_test0vt0a00000000000000000:t1"
+      }
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

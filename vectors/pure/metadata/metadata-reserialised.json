@@ -1,0 +1,21 @@
+{
+  "id": "metadata-reserialised",
+  "kind": "pure",
+  "group": "metadata",
+  "description": "enroll-valid's content re-serialised with indentation: the same JSON, different bytes, so it doesn't hash to the header's meta_sha256.",
+  "inputs": {
+    "operation": "check_metadata",
+    "type": "enroll",
+    "metadata": "{\n  \"ver\": 1,\n  \"commcare_version\": \"2.66.0\",\n  \"identity_app_version\": \"0.1.0-test\",\n  \"device\": {\n    \"manufacturer\": \"SyntheticCo\",\n    \"model\": \"Test Device 1\",\n    \"sdk_int\": 30,\n    \"abi\": \"arm64-v8a\"\n  },\n  \"model_sha256\": \"d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b\",\n  \"strategy\": \"palm.enrol.v1\",\n  \"hands\": [\n    \"left\"\n  ],\n  \"captures\": [\n    {\n      \"hand\": \"left\",\n      \"attempts\": 1,\n      \"capture_ms\": 2100,\n      \"engaged_ms\": 1600,\n      \"torch\": false,\n      \"outline_rotation\": 0,\n      \"outline_scale\": 1.0,\n      \"handedness\": \"Left\",\n      \"handedness_score\": 0.97\n    },\n    {\n      \"hand\": \"left\",\n      \"attempts\": 2,\n      \"capture_ms\": 2273,\n      \"engaged_ms\": 1697,\n      \"torch\": false,\n      \"outline_rotation\": 90,\n      \"outline_scale\": 1.0,\n      \"handedness\": \"Left\",\n      \"handedness_score\": 0.96\n    },\n    {\n      \"hand\": \"left\",\n      \"attempts\": 3,\n      \"capture_ms\": 2446,\n      \"engaged_ms\": 1794,\n      \"torch\": false,\n      \"outline_rotation\": 180,\n      \"outline_scale\": 1.0,\n      \"handedness\": \"Left\",\n      \"handedness_score\": 0.95\n    },\n    {\n      \"hand\": \"left\",\n      \"attempts\": 1,\n      \"capture_ms\": 2619,\n      \"engaged_ms\": 1891,\n      \"torch\": false,\n      \"outline_rotation\": 270,\n      \"outline_scale\": 1.0,\n      \"handedness\": \"Left\",\n      \"handedness_score\": 0.94\n    },\n    {\n      \"hand\": \"left\",\n      \"attempts\": 2,\n      \"capture_ms\": 2792,\n      \"engaged_ms\": 1988,\n      \"torch\": false,\n      \"outline_rotation\": 0,\n      \"outline_scale\": 0.75,\n      \"handedness\": \"Left\",\n      \"handedness_score\": 0.93\n    }\n  ],\n  \"self_consistency\": 0.81\n}",
+    "header": {
+      "meta_sha256": "78a84f317eeb4cf793c6c769c64b5b3cbfa7624db794673c89ddb33743c73a3d",
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "META_MISMATCH"
+    }
+  }
+}

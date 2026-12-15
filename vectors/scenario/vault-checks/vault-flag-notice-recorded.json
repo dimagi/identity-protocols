@@ -1,0 +1,81 @@
+{
+  "id": "vault-flag-notice-recorded",
+  "kind": "scenario",
+  "group": "vault-checks",
+  "description": "A flag notice from PersonalID changes no entry and gets no reply; the vault records it for V3's report.",
+  "inputs": {
+    "vault": {
+      "vault_id": "vlt_test0vt0a00000000000000000",
+      "transport_keys": [
+        {
+          "kid": "vlt_test0vt0a00000000000000000:t1",
+          "key": "test-transport"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "app_test0app0a0000000000000000",
+          "id_schemes": [
+            "uk-1"
+          ]
+        }
+      ],
+      "models": [
+        {
+          "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+          "default_threshold": 0.5,
+          "model_config": "{\n  \"synthetic\": true,\n  \"note\": \"Synthetic model config for identity-protocols test vectors. Not a real model.\",\n  \"name\": \"synthetic-test-1\",\n  \"embedding_dim\": 512,\n  \"default_threshold\": 0.5,\n  \"thresholds\": [\n    {\n      \"far\": 0.01,\n      \"threshold\": 0.4\n    },\n    {\n      \"far\": 0.001,\n      \"threshold\": 0.5\n    },\n    {\n      \"far\": 0.0001,\n      \"threshold\": 0.6\n    }\n  ]\n}\n"
+        }
+      ],
+      "matchers": {
+        "palm": {
+          "enroll": [
+            "palm.enrol.v1"
+          ],
+          "verify": [
+            "palm.verify.v1"
+          ]
+        }
+      }
+    }
+  },
+  "clock": "2027-01-15T09:00:00.000Z",
+  "steps": [
+    {
+      "at": "2027-01-15T09:01:00.000Z",
+      "deliver": {
+        "ver": 1,
+        "type": "flag",
+        "flag_id": "1ebeea32-7035-452e-a0e9-03a4c0bd361e",
+        "code": "ID_COLLISION",
+        "vault_id": "vlt_test0vt0a00000000000000000",
+        "application_id": "app_test0app0a0000000000000000",
+        "submitter_uaid": "m7wx4trs2e",
+        "received_at": "2027-01-15T09:01:00.000Z",
+        "action_type": "enroll",
+        "action_id": "uk-1-m7wx4trs2e-6acb5024-5830-422d-9857-768d29d28bcd",
+        "vault_key": "uk-1-m7wx4trs2e-8ea88a04-f09b-4c0f-9e21-834ab735f132",
+        "related_action_id": "uk-1-k3f9q2abcd-02778af7-19fd-45fc-9ecc-cd41cc28e4d3",
+        "envelope_sha256": "1cc5830589699176205c9c281f3ada6101ea16236011e0128106cf673c33cc85"
+      }
+    }
+  ],
+  "expect": {
+    "vault": {
+      "steps": [
+        {
+          "step": 0,
+          "outbox": []
+        }
+      ],
+      "entries": [],
+      "pending": [],
+      "flagged": [
+        {
+          "action_id": "uk-1-m7wx4trs2e-6acb5024-5830-422d-9857-768d29d28bcd",
+          "code": "ID_COLLISION"
+        }
+      ]
+    }
+  }
+}

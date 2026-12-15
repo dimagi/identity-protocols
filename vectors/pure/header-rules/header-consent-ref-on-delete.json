@@ -1,0 +1,16 @@
+{
+  "id": "header-consent-ref-on-delete",
+  "kind": "pure",
+  "group": "header-rules",
+  "description": "A consent_ref on a delete: CONSENT_REF_INVALID.",
+  "inputs": {
+    "operation": "check_header",
+    "envelope": "eyJhbGciOiJSU0EtT0FFUC0yNTYiLCJlbmMiOiJBMjU2R0NNIiwia2lkIjoidmx0X3Rlc3QwdnQwYTAwMDAwMDAwMDAwMDAwMDAwOnQxIiwidHlwIjoiaWRlbnRpdHktYWN0aW9uIiwiY3R5IjoiYXBwbGljYXRpb24vanNvbiIsInZlciI6MSwidHlwZSI6ImRlbGV0ZSIsImFjdGlvbl9pZCI6InVrLTEtazNmOXEyYWJjZC0wOTFhYTdhNy02NjIyLTQzZjItOTE1NS00MjQ2MjMzMTU0MDIiLCJhcHBsaWNhdGlvbl9pZCI6ImFwcF90ZXN0MGFwcDBhMDAwMDAwMDAwMDAwMDAwMCIsInZhdWx0X2tleSI6InVrLTEtbTd3eDR0cnMyZS1mY2U1ODE2Mi1kN2EzLTRjMTMtOTM0Yy03NTgzNjdlOWQ2NjgiLCJjb250ZXh0Ijp7ImZvcm1faW5zdGFuY2VfaWQiOiI3MTRmNTNiYS1kYWY5LTRhOTYtOGUzNS1mYjhkNjZlMzI5NzciLCJjYXNlX2lkIjoiZGJmNTI1NzUtNTU5OS00NzljLWJlZTktZWVmZmQ3MjY5ZmZiIiwiY3JlYXRlZF9hdCI6IjIwMjctMDEtMTVUMDg6NTU6MDAuMDAwWiIsImNvbnNlbnRfcmVmIjoicGFsbS1jb25zZW50LXYxIn0sImF0dGFjaG1lbnRzIjpbXX0.dSUSE7RG0zvDYqIygLx-DkoDQdXP4O8kf5DA47wIdcxO0OzI0lcVvlE28ydtIQ8jkgBhFPMutYn2XJlbCVCmGSf3Bf1FfvDPSb_aad7exotVxELEiDG6jNfY_Eaw77utC5zhr2HiWlkD89ySZljtwxADJvyazVMxd914OChGP4JwW3uxx6gPaqN6xfA9eyRtVsZtJi5AUY7vikOfvpTuXdylizX_e6u0HkmLUP1bcT32wqEz50gyEjDT2IfJcRA_vne660TUMPyOU5lCafg8RG8UHYIp52_NMsgxvb61eRBLs7unBz9ndhY98bwJhE6mzYwBzMd7PMLadxgAMKOGpUMaHjLBPc2ICvQtp7ItZ-JGSAPFkCdt3Zf3K02nDW6Av1dMrrIToOj2C_NCWOmD2faxsl_IGFA3fs8rCYfINNbZ7ImQyo7woYNtAYa6i0LgjqmN890c2404w8h_MxjKXAdjnyMmvHLMUeJJP7WQ_Lx0CpMzZwayYZU-K2FZHDR0.Wm4rF1GPg2XOAhq6.3IyiUwoncgOH_O2tLUFrNIj1vAVmW658Mc0rZB0OFEob0GaqB74.71aMmX5PCgtK-P3L8dHIpQ"
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "CONSENT_REF_INVALID"
+    }
+  }
+}

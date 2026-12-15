@@ -1,0 +1,20 @@
+{
+  "id": "ids-empty",
+  "kind": "pure",
+  "group": "ids",
+  "description": "The empty string: step 1 fails.",
+  "inputs": {
+    "operation": "parse_id",
+    "id": "",
+    "id_schemes": [
+      "uk-1"
+    ]
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "ID_MALFORMED",
+      "step": 1
+    }
+  }
+}

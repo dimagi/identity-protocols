@@ -1,0 +1,28 @@
+{
+  "id": "messages-outbox-command-result-delete-entry",
+  "kind": "pure",
+  "group": "messages",
+  "description": "The vault's ok command_result for delete_entry, with its result shape.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "outbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "command_result",
+      "command_id": "a2579c14-316e-43ee-bb89-0e6b5f4bf075",
+      "command": "delete_entry",
+      "status": "ok",
+      "code": null,
+      "processed_at": "2027-01-15T09:02:00.000Z",
+      "result": {
+        "tombstoned": true,
+        "pre_tombstoned": false
+      }
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

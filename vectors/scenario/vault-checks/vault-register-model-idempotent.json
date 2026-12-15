@@ -1,0 +1,150 @@
+{
+  "id": "vault-register-model-idempotent",
+  "kind": "scenario",
+  "group": "vault-checks",
+  "description": "The same model registered twice, by two commands: idempotent per vault and model_sha256, so both are ok with the same result.",
+  "inputs": {
+    "vault": {
+      "vault_id": "vlt_test0vt0a00000000000000000",
+      "transport_keys": [
+        {
+          "kid": "vlt_test0vt0a00000000000000000:t1",
+          "key": "test-transport"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "app_test0app0a0000000000000000",
+          "id_schemes": [
+            "uk-1"
+          ]
+        }
+      ],
+      "models": [],
+      "matchers": {
+        "palm": {
+          "enroll": [
+            "palm.enrol.v1"
+          ],
+          "verify": [
+            "palm.verify.v1"
+          ]
+        }
+      }
+    }
+  },
+  "clock": "2027-01-15T09:00:00.000Z",
+  "steps": [
+    {
+      "at": "2027-01-15T09:01:00.000Z",
+      "deliver": {
+        "ver": 1,
+        "type": "command",
+        "command_id": "238f36ec-fc64-47b8-902c-60f3cd459761",
+        "command": "register_model",
+        "issued_at": "2027-01-15T09:01:00.000Z",
+        "issued_by": {
+          "kind": "personalid_admin",
+          "ref": "1"
+        },
+        "args": {
+          "vault_id": "vlt_test0vt0a00000000000000000",
+          "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+          "files": [
+            {
+              "role": "embedding_weights",
+              "sha256": "79a89b42e9a02926d11a34184f7283244c42a4c0b6ca8b2ba2a0839b06e6cade"
+            },
+            {
+              "role": "landmarker",
+              "sha256": "eebb5bca96e67c234780316ccefa5e5afb2c143bb0e12cd3dd7e1fdacfc0dbb9"
+            },
+            {
+              "role": "model_config",
+              "sha256": "a301b286a1c9bfb58e73c4af3a6f441c49e738ff923eb0a6d60bf9832bb4688a"
+            }
+          ],
+          "model_config": "{\n  \"synthetic\": true,\n  \"note\": \"Synthetic model config for identity-protocols test vectors. Not a real model.\",\n  \"name\": \"synthetic-test-1\",\n  \"embedding_dim\": 512,\n  \"default_threshold\": 0.5,\n  \"thresholds\": [\n    {\n      \"far\": 0.01,\n      \"threshold\": 0.4\n    },\n    {\n      \"far\": 0.001,\n      \"threshold\": 0.5\n    },\n    {\n      \"far\": 0.0001,\n      \"threshold\": 0.6\n    }\n  ]\n}\n"
+        }
+      }
+    },
+    {
+      "at": "2027-01-15T09:02:00.000Z",
+      "deliver": {
+        "ver": 1,
+        "type": "command",
+        "command_id": "4f2ddb3a-d81e-48a5-a97f-37bb31806b47",
+        "command": "register_model",
+        "issued_at": "2027-01-15T09:02:00.000Z",
+        "issued_by": {
+          "kind": "personalid_admin",
+          "ref": "1"
+        },
+        "args": {
+          "vault_id": "vlt_test0vt0a00000000000000000",
+          "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+          "files": [
+            {
+              "role": "embedding_weights",
+              "sha256": "79a89b42e9a02926d11a34184f7283244c42a4c0b6ca8b2ba2a0839b06e6cade"
+            },
+            {
+              "role": "landmarker",
+              "sha256": "eebb5bca96e67c234780316ccefa5e5afb2c143bb0e12cd3dd7e1fdacfc0dbb9"
+            },
+            {
+              "role": "model_config",
+              "sha256": "a301b286a1c9bfb58e73c4af3a6f441c49e738ff923eb0a6d60bf9832bb4688a"
+            }
+          ],
+          "model_config": "{\n  \"synthetic\": true,\n  \"note\": \"Synthetic model config for identity-protocols test vectors. Not a real model.\",\n  \"name\": \"synthetic-test-1\",\n  \"embedding_dim\": 512,\n  \"default_threshold\": 0.5,\n  \"thresholds\": [\n    {\n      \"far\": 0.01,\n      \"threshold\": 0.4\n    },\n    {\n      \"far\": 0.001,\n      \"threshold\": 0.5\n    },\n    {\n      \"far\": 0.0001,\n      \"threshold\": 0.6\n    }\n  ]\n}\n"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "vault": {
+      "steps": [
+        {
+          "step": 0,
+          "outbox": [
+            {
+              "ver": 1,
+              "type": "command_result",
+              "command_id": "238f36ec-fc64-47b8-902c-60f3cd459761",
+              "command": "register_model",
+              "status": "ok",
+              "code": null,
+              "processed_at": "2027-01-15T09:01:00.000Z",
+              "result": {
+                "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+                "default_threshold": 0.5
+              }
+            }
+          ]
+        },
+        {
+          "step": 1,
+          "outbox": [
+            {
+              "ver": 1,
+              "type": "command_result",
+              "command_id": "4f2ddb3a-d81e-48a5-a97f-37bb31806b47",
+              "command": "register_model",
+              "status": "ok",
+              "code": null,
+              "processed_at": "2027-01-15T09:02:00.000Z",
+              "result": {
+                "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+                "default_threshold": 0.5
+              }
+            }
+          ]
+        }
+      ],
+      "entries": [],
+      "pending": [],
+      "flagged": []
+    }
+  }
+}

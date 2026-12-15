@@ -1,0 +1,21 @@
+{
+  "id": "messages-outbox-vault-removed",
+  "kind": "pure",
+  "group": "messages",
+  "description": "The vault was removed.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "outbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "vault_removed",
+      "vault_id": "vlt_test0vt0a00000000000000000",
+      "removed_at": "2027-01-15T09:02:00.000Z"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

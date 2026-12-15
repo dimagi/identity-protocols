@@ -1,0 +1,20 @@
+{
+  "id": "ids-trailing-newline",
+  "kind": "pure",
+  "group": "ids",
+  "description": "A trailing newline: step 1 fails. Catches a '$' that matches before a final newline.",
+  "inputs": {
+    "operation": "parse_id",
+    "id": "uk-1-k3f9q2abcd-1b4e28ba-2fa1-41d2-883f-0016d3cca427\n",
+    "id_schemes": [
+      "uk-1"
+    ]
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "ID_MALFORMED",
+      "step": 1
+    }
+  }
+}

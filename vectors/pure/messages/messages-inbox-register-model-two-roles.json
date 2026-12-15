@@ -1,0 +1,41 @@
+{
+  "id": "messages-inbox-register-model-two-roles",
+  "kind": "pure",
+  "group": "messages",
+  "description": "register_model naming only two of the three model roles.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "inbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "command",
+      "command_id": "e5705311-c28c-4555-96b3-7e0475a64b35",
+      "command": "register_model",
+      "issued_at": "2027-01-15T09:01:00.000Z",
+      "issued_by": {
+        "kind": "personalid_admin",
+        "ref": "1"
+      },
+      "args": {
+        "vault_id": "vlt_test0vt0a00000000000000000",
+        "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+        "files": [
+          {
+            "role": "embedding_weights",
+            "sha256": "79a89b42e9a02926d11a34184f7283244c42a4c0b6ca8b2ba2a0839b06e6cade"
+          },
+          {
+            "role": "landmarker",
+            "sha256": "eebb5bca96e67c234780316ccefa5e5afb2c143bb0e12cd3dd7e1fdacfc0dbb9"
+          }
+        ],
+        "model_config": "{\n  \"synthetic\": true,\n  \"note\": \"Synthetic model config for identity-protocols test vectors. Not a real model.\",\n  \"name\": \"synthetic-test-1\",\n  \"embedding_dim\": 512,\n  \"default_threshold\": 0.5,\n  \"thresholds\": [\n    {\n      \"far\": 0.01,\n      \"threshold\": 0.4\n    },\n    {\n      \"far\": 0.001,\n      \"threshold\": 0.5\n    },\n    {\n      \"far\": 0.0001,\n      \"threshold\": 0.6\n    }\n  ]\n}\n"
+      }
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false
+    }
+  }
+}

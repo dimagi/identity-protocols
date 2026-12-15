@@ -1,0 +1,35 @@
+{
+  "id": "envelope-delete-opens",
+  "kind": "pure",
+  "group": "envelope",
+  "description": "The frozen envelope of a delete opens with the test key: the header passes the hardening, the content key unwraps with RSA-OAEP-256 (SHA-256, MGF1-SHA-256, empty label), and AES-256-GCM decrypts with the protected header's base64url ASCII as AAD.",
+  "inputs": {
+    "operation": "open",
+    "envelope": "eyJhbGciOiJSU0EtT0FFUC0yNTYiLCJlbmMiOiJBMjU2R0NNIiwia2lkIjoidmx0X3Rlc3QwdnQwYTAwMDAwMDAwMDAwMDAwMDAwOnQxIiwidHlwIjoiaWRlbnRpdHktYWN0aW9uIiwiY3R5IjoiYXBwbGljYXRpb24vanNvbiIsInZlciI6MSwidHlwZSI6ImRlbGV0ZSIsImFjdGlvbl9pZCI6InVrLTEtazNmOXEyYWJjZC0xOTM2NzhiMC1kNDExLTQyZTYtYWJmNi1kMDRiM2FhODVhOTAiLCJhcHBsaWNhdGlvbl9pZCI6ImFwcF90ZXN0MGFwcDBhMDAwMDAwMDAwMDAwMDAwMCIsInZhdWx0X2tleSI6InVrLTEtazNmOXEyYWJjZC0yMzgzNWFhMC04YzEyLTQ2MzktODI3My0yMjdhYTg3YmUwMjciLCJjb250ZXh0Ijp7ImZvcm1faW5zdGFuY2VfaWQiOiJiMjFlMGY3Yi05ZDAxLTRkZGItYTYxZS0wODMwNjM4MWYxYmUiLCJjYXNlX2lkIjoiZjk3MjBmNjMtZWY5Mi00NjYyLWI3ODUtYTc0NGQ3NTk3NDhlIiwiY3JlYXRlZF9hdCI6IjIwMjctMDEtMTVUMDg6NTU6MDAuMDAwWiJ9LCJhdHRhY2htZW50cyI6W119.BKa5HBY71APpwa4UkSGJqV_cOZq6LFffx4NjYpDmRs_VmRQGDXlsWxdN-q7R7_doBbgT350LyIkgstHXBXaHWLzc0htn9VWeqoIJtTJ4UGWAWbs1VqDNhQflv12_hprNDwwqwgPNv_51tcjpiOV7UkVUECGVKbLE6TO9DJIY9jfcfHDS97Az2DEwusQYcZfQURBn9wNOCbRB2w8qG4DdQpWf-OhAU3c47spzcxol9DjZCsoWVKkuQZWS65-I_7_qzlAVX1Xqw55LoFER9Ya5x0tkU_15dJPIdwqg7oer2nR09ne9wZmWR-vZ6lpvBEH8sTZQVmxGzEoo_G64hbZSu5ff5PNlXl6mHR48Y9V0ZmsK5kkkYP8_a2uquaP1hua_UoQBNr-Wo1nn83CGEi831vjwW0QaFEh6Zecf7YMelPNBXlJpXVczNqgJ1ac3Al20ONehu4IoTMcRm4D2CA-8jDdIiwgiqfnewdjlH3XuXPUZIrFlSLUcpGtPmagSdJ2l.vU6ZMCF_7Fh0Nwu2.3c_NOHpcnsLCpUSBxF0mg0zUYI945Kwf4ZS5cggoMzn2IMSduts.nnIl64Zb6vROPhMG3oPkvw",
+    "key": "test-transport"
+  },
+  "expect": {
+    "library": {
+      "ok": true,
+      "header": {
+        "alg": "RSA-OAEP-256",
+        "enc": "A256GCM",
+        "kid": "vlt_test0vt0a00000000000000000:t1",
+        "typ": "identity-action",
+        "cty": "application/json",
+        "ver": 1,
+        "type": "delete",
+        "action_id": "uk-1-k3f9q2abcd-193678b0-d411-42e6-abf6-d04b3aa85a90",
+        "application_id": "app_test0app0a0000000000000000",
+        "vault_key": "uk-1-k3f9q2abcd-23835aa0-8c12-4639-8273-227aa87be027",
+        "context": {
+          "form_instance_id": "b21e0f7b-9d01-4ddb-a61e-08306381f1be",
+          "case_id": "f9720f63-ef92-4662-b785-a744d759748e",
+          "created_at": "2027-01-15T08:55:00.000Z"
+        },
+        "attachments": []
+      },
+      "plaintext": "{\"ver\":1,\"reason\":\"consent_withdrawn\"}"
+    }
+  }
+}

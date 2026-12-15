@@ -1,0 +1,30 @@
+{
+  "id": "manifest-model-sha256-any-order",
+  "kind": "pure",
+  "group": "manifest",
+  "description": "The same roles listed in another order give the same model_sha256.",
+  "inputs": {
+    "operation": "model_sha256",
+    "files": [
+      {
+        "role": "model_config",
+        "sha256": "a301b286a1c9bfb58e73c4af3a6f441c49e738ff923eb0a6d60bf9832bb4688a"
+      },
+      {
+        "role": "landmarker",
+        "sha256": "eebb5bca96e67c234780316ccefa5e5afb2c143bb0e12cd3dd7e1fdacfc0dbb9"
+      },
+      {
+        "role": "embedding_weights",
+        "sha256": "79a89b42e9a02926d11a34184f7283244c42a4c0b6ca8b2ba2a0839b06e6cade"
+      }
+    ]
+  },
+  "expect": {
+    "library": {
+      "ok": true,
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+      "hashed_text": "embedding_weights 79a89b42e9a02926d11a34184f7283244c42a4c0b6ca8b2ba2a0839b06e6cade\nlandmarker eebb5bca96e67c234780316ccefa5e5afb2c143bb0e12cd3dd7e1fdacfc0dbb9\nmodel_config a301b286a1c9bfb58e73c4af3a6f441c49e738ff923eb0a6d60bf9832bb4688a\n"
+    }
+  }
+}

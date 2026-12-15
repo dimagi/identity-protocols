@@ -1,0 +1,27 @@
+{
+  "id": "results-ok-with-code",
+  "kind": "pure",
+  "group": "results",
+  "description": "status ok with a code.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "result.v1",
+    "document": {
+      "ver": 1,
+      "action_id": "uk-1-k3f9q2abcd-2bd7c31c-aec2-41ba-98fe-44f49bacdebd",
+      "type": "delete",
+      "vault_key": "uk-1-k3f9q2abcd-88f7a60e-221b-414c-ace4-e05ed9cd7f65",
+      "status": "ok",
+      "code": "HAND_MISMATCH",
+      "processed_at": "2027-01-15T09:03:00.000Z",
+      "delete": {
+        "tombstoned": true
+      }
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false
+    }
+  }
+}
