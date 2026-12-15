@@ -2,10 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/dimagi/identity-protocols/schemas/metadata-verify.v1.schema.json",
   "title": "Metadata document for a verify, version 1 (metadata-verify v1)",
-  "description": "As metadata-enroll v1 (05 §4), for a verify: one or two hands, one capture per sample, and no self_consistency. PersonalID picks this schema when the header's type is 'verify' (D50, review B1.5).",
+  "description": "As metadata-enroll v1 (05 §4), canonical text and 16 KiB cap included, for a verify: one or two hands, one capture per sample, and no self_consistency. PersonalID picks this schema when the header's type is 'verify' (D50, review B1.5).",
   "type": "object",
   "properties": {
-    "ver": {"const": 1},
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
     "commcare_version": {"$ref": "common.schema.json#/$defs/printable_ascii_64"},
     "identity_app_version": {"$ref": "common.schema.json#/$defs/printable_ascii_64"},
     "device": {"$ref": "metadata-enroll.v1.schema.json#/$defs/device"},

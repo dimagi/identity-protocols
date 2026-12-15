@@ -1,0 +1,9 @@
+{
+  "description": "How a model's identity is computed (05 §8). model_sha256 is the SHA-256 (lowercase hex) of the UTF-8 text made of one line per model role, '<role> <file sha256>\\n', in role order. Each role appears exactly once; files under other roles don't count. A test checks that the schemas list the same roles.",
+  "model_roles": ["embedding_weights", "landmarker", "model_config"],
+  "hashed_line": "{role} {sha256}\n",
+  "model_config_fields": {
+    "default_threshold": "A finite number within limits.json's threshold_range.",
+    "embedding_dim": "A positive integer: the size records under this model must declare (05 §3.1)."
+  }
+}

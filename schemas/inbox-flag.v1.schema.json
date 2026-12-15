@@ -5,15 +5,15 @@
   "description": "PersonalID → vault: one flagged refusal at submission, so V3's report holds it (07 §6.2; D47 item 7). No envelope, metadata or username. The vault logs it and reports it; nothing is sent back.",
   "type": "object",
   "properties": {
-    "ver": {"const": 1},
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
     "type": {"const": "flag"},
     "flag_id": {
       "description": "Unique; the vault processes each once.",
       "$ref": "common.schema.json#/$defs/uuid4"
     },
     "code": {
-      "description": "05 §7.1's flagged codes.",
-      "enum": ["ID_NOT_OWNED", "META_MISMATCH", "ID_COLLISION"]
+      "description": "A flagged submission code: today ID_NOT_OWNED, META_MISMATCH or ID_COLLISION (05 §7.1; constants/codes.json). A pattern, not a closed list, so a newer PersonalID's flag doesn't send the notice to the vault's DLQ (P).",
+      "$ref": "common.schema.json#/$defs/code"
     },
     "vault_id": {"$ref": "common.schema.json#/$defs/vault_id"},
     "application_id": {"$ref": "common.schema.json#/$defs/application_id"},

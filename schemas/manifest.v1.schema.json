@@ -2,10 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/dimagi/identity-protocols/schemas/manifest.v1.schema.json",
   "title": "Model bundle manifest, version 1",
-  "description": "manifest.json of a model bundle (05 §8). The model's identity is model_sha256, the SHA-256 of one line '<role> <file sha256>\\n' per model role, sorted by role. Everything else here is operational, and editing it changes bundle_sha256 (the manifest's own hash) but not model_sha256. Readers ignore unknown fields. Beyond this schema a reader checks that file names are unique. Models are data: real bundles are uploaded, never committed (D50).",
+  "description": "manifest.json of a model bundle (05 §8). The model's identity is model_sha256, the SHA-256 of one line '<role> <file sha256>\\n' per model role, sorted by role. Everything else here is operational, and editing it changes bundle_sha256 (the manifest's own hash) but not model_sha256. Readers ignore unknown fields. Beyond this schema a reader checks that file names are unique (MANIFEST_INVALID): otherwise one name could carry two hashes. Models are data: real bundles are uploaded, never committed (D50).",
   "type": "object",
   "properties": {
-    "ver": {"const": 1},
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
     "bundle": {
       "type": "object",
       "properties": {
@@ -16,15 +16,10 @@
     },
     "model_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"},
     "files": {
-      "description": "Each of the three model roles appears exactly once.",
-      "type": "array",
+      "description": "Each of the three model roles appears exactly once. Files under other roles are allowed, and model_sha256 ignores them.",
       "minItems": 3,
       "items": {"$ref": "#/$defs/file"},
-      "allOf": [
-        {"contains": {"properties": {"role": {"const": "embedding_weights"}}}, "minContains": 1, "maxContains": 1},
-        {"contains": {"properties": {"role": {"const": "landmarker"}}}, "minContains": 1, "maxContains": 1},
-        {"contains": {"properties": {"role": {"const": "model_config"}}}, "minContains": 1, "maxContains": 1}
-      ]
+      "$ref": "common.schema.json#/$defs/model_role_files"
     },
     "requires": {
       "description": "Every value is a minimum (05 §8).",
@@ -51,7 +46,7 @@
       "type": "object",
       "properties": {
         "name": {
-          "description": "A plain file name, served as identity/resources/<resource_id>/<name> (07 §3.4).",
+          "description": "A plain file name, served as identity/resources/<resource_id>/<name> (07 §3.4), so never manifest.json (P).",
           "type": "string",
           "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
           "not": {"const": "manifest.json"}

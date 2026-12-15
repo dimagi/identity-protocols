@@ -5,10 +5,10 @@
   "description": "Vault → PersonalID: one action's result (07 §6.3), 05 §6's object unchanged. No metadata (D30). PersonalID applies it once per action_id.",
   "type": "object",
   "properties": {
-    "ver": {"const": 1},
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
     "type": {"const": "action_result"},
     "action_id": {
-      "description": "Equal to result.action_id.",
+      "description": "Equal to result.action_id; otherwise PersonalID leaves the message unapplied (check_message: ACTION_ID_MISMATCH).",
       "$ref": "common.schema.json#/$defs/composite_id"
     },
     "result": {"$ref": "result.v1.schema.json"}

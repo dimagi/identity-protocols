@@ -1,0 +1,39 @@
+{
+  "description": "The protocol's numeric limits. The generator and the harness read them from here; a test checks that the schemas' bounds agree. Section numbers are to the design record (see README.md).",
+  "envelope_max_chars": {
+    "value": 196608,
+    "description": "The compact serialization's length, 192 KiB (05 §2). Over it is ENVELOPE_TOO_LARGE."
+  },
+  "request_max_bytes": {
+    "value": 2097152,
+    "description": "POST identity/actions/'s declared Content-Length, 2 MiB (07 §3.3 step 3). Over it is REQUEST_TOO_LARGE."
+  },
+  "metadata_max_bytes": {
+    "value": 16384,
+    "description": "A metadata ver 1 document's size, 16 KiB (05 §4). Over it is META_TOO_LARGE."
+  },
+  "metadata_number_max_chars": {
+    "value": 24,
+    "description": "The longest number token a metadata document may contain (05 §4's canonical text). Longer is META_INVALID."
+  },
+  "templates_max": {
+    "value": 32,
+    "description": "Templates in an enrol record, and samples in a verify record (05 §3)."
+  },
+  "pairs_max": {
+    "value": 1024,
+    "description": "Entries in a result's verify.pairs: at most one per sample and template, 32 × 32 (P)."
+  },
+  "norm_tolerance": {
+    "value": 0.001,
+    "description": "Each template or sample is L2-normalised: |‖v‖ − 1| < this (05 §3.1). Otherwise RECORD_INVALID."
+  },
+  "threshold_range": {
+    "value": [-1, 1],
+    "description": "A model's default_threshold is a finite number in this range, inclusive (05 §8). Otherwise register_model is MODEL_INVALID."
+  },
+  "park_days": {
+    "value": 30,
+    "description": "A verify waits at most this long after PersonalID's received_at, for its enrolment (ENROLMENT_NOT_RECEIVED) or its model (MODEL_NOT_REGISTERED) (05 §7.3)."
+  }
+}

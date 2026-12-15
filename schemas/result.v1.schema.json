@@ -5,7 +5,7 @@
   "description": "The vault's result for one action (05 §6), carried in an outbox action_result and stored by PersonalID as received. Never contains templates, and never goes to a device. 'code' is checked against a pattern, not a closed list (D50, review B1.6). Readers ignore unknown fields. 'type' and 'vault_key' echo the header whenever the vault could parse it, and are null only when it couldn't (P).",
   "type": "object",
   "properties": {
-    "ver": {"const": 1},
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
     "action_id": {"$ref": "common.schema.json#/$defs/composite_id"},
     "type": {
       "oneOf": [{"$ref": "common.schema.json#/$defs/action_type"}, {"type": "null"}]
@@ -41,8 +41,9 @@
           "type": "number"
         },
         "pairs": {
-          "description": "Optional: the per-comparison scores the matcher computed. Each has at least a score; any other field is the matcher's.",
+          "description": "Optional: the per-comparison scores the matcher computed. Each has at least a score; any other field is the matcher's. At most one per sample and template, so at most 32 × 32 (P; constants/limits.json).",
           "type": "array",
+          "maxItems": 1024,
           "items": {
             "type": "object",
             "properties": {"score": {"type": "number"}},

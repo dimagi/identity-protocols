@@ -205,6 +205,7 @@ dev = [
     { name = "cryptography" },
     { name = "jsonschema" },
     { name = "pytest" },
+    { name = "referencing" },
 ]
 
 [package.metadata]
@@ -214,6 +215,7 @@ dev = [
     { name = "cryptography", specifier = ">=44" },
     { name = "jsonschema", specifier = ">=4.23" },
     { name = "pytest", specifier = ">=8" },
+    { name = "referencing", specifier = ">=0.35" },
 ]
 
 [[package]]

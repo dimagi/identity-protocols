@@ -2,13 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/dimagi/identity-protocols/schemas/vector.schema.json",
   "title": "Test vector file",
-  "description": "One test vector, in the single file shape of 05 §10 (D50, review B1.3). 'pure' vectors are functions of their inputs and name one party, 'library' (PR1b, PR1c). 'scenario' vectors need state (a ledger, a vault, a clock) and name 'personalid' (P2a), 'vault' (V1c) or both; each party checks only its own expectations. vectors/README.md defines each operation, step and expectation.",
+  "description": "One test vector, in the single file shape of 05 §10 (D50, review B1.3), vector format version 1 (vectors/index.json's format_version). 'pure' vectors are functions of their inputs, for the party 'library' (PR1b, PR1c); each operation's inputs and expectation have their own shape here. 'scenario' vectors need state (a ledger, a vault, a clock) and name 'personalid', 'vault' or both; 'requires' names the units each party's expectations depend on. vectors/README.md defines every operation, step, expectation and matcher.",
   "type": "object",
   "properties": {
     "id": {"$ref": "#/$defs/slug"},
     "kind": {"enum": ["pure", "scenario"]},
     "group": {"$ref": "#/$defs/slug"},
     "description": {"type": "string", "minLength": 1},
+    "requires": {"$ref": "#/$defs/requires"},
     "inputs": {"type": "object"},
     "clock": {"$ref": "common.schema.json#/$defs/timestamp"},
     "steps": {
@@ -27,23 +28,19 @@
         "properties": {
           "clock": false,
           "steps": false,
-          "inputs": {
-            "properties": {"operation": {"$ref": "#/$defs/operation"}},
-            "required": ["operation"]
-          },
-          "expect": {
-            "properties": {"library": {"$ref": "#/$defs/library_expect"}},
-            "required": ["library"],
-            "additionalProperties": false
-          }
-        }
+          "requires": false,
+          "inputs": {"required": ["operation"], "properties": {"operation": {"$ref": "#/$defs/operation"}}},
+          "expect": {"required": ["library"], "properties": {"library": {"type": "object"}}, "additionalProperties": false}
+        },
+        "$ref": "#/$defs/operations"
       }
     },
     {
       "if": {"properties": {"kind": {"const": "scenario"}}, "required": ["kind"]},
       "then": {
-        "required": ["clock", "steps"],
+        "required": ["clock", "steps", "requires"],
         "properties": {
+          "inputs": {"$ref": "#/$defs/scenario_inputs"},
           "expect": {
             "properties": {
               "personalid": {"$ref": "#/$defs/personalid_expect"},
@@ -58,26 +55,518 @@
   ],
   "$defs": {
     "slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 96},
-    "operation": {
-      "enum": [
-        "parse_id", "check_header", "open", "seal", "check_record", "check_metadata", "validate",
-        "model_sha256", "verify_bundle"
-      ]
+    "unit": {
+      "description": "A unit of the design record's 04, such as P2b or V1c.",
+      "type": "string",
+      "pattern": "^[A-Z]{1,3}[0-9][a-z]?$"
     },
-    "library_expect": {
+    "requires": {
+      "description": "Per party, the units whose behaviour its expectations check. A runner skips a vector whose units haven't landed, rather than failing it. The keys are exactly the parties in 'expect'.",
       "type": "object",
       "properties": {
-        "ok": {"type": "boolean"},
-        "code": {"$ref": "common.schema.json#/$defs/code"}
+        "personalid": {"type": "array", "items": {"$ref": "#/$defs/unit"}, "minItems": 1, "uniqueItems": true},
+        "vault": {"type": "array", "items": {"$ref": "#/$defs/unit"}, "minItems": 1, "uniqueItems": true}
       },
-      "required": ["ok"]
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "operation": {
+      "enum": [
+        "parse_id", "parse_header", "check_context", "open", "seal", "check_record", "check_metadata",
+        "validate", "check_message", "model_sha256", "verify_bundle"
+      ]
+    },
+    "b64": {"$ref": "common.schema.json#/$defs/base64url"},
+    "nullable_sha256": {"oneOf": [{"$ref": "common.schema.json#/$defs/sha256_hex"}, {"type": "null"}]},
+    "failed": {
+      "type": "object",
+      "properties": {"ok": {"const": false}, "code": {"$ref": "common.schema.json#/$defs/code"}},
+      "required": ["ok", "code"],
+      "additionalProperties": false
+    },
+    "passed": {
+      "type": "object",
+      "properties": {"ok": {"const": true}},
+      "required": ["ok"],
+      "additionalProperties": false
+    },
+    "operations": {
+      "allOf": [
+        {"$ref": "#/$defs/op_parse_id"},
+        {"$ref": "#/$defs/op_parse_header"},
+        {"$ref": "#/$defs/op_check_context"},
+        {"$ref": "#/$defs/op_open"},
+        {"$ref": "#/$defs/op_seal"},
+        {"$ref": "#/$defs/op_check_record"},
+        {"$ref": "#/$defs/op_check_metadata"},
+        {"$ref": "#/$defs/op_validate"},
+        {"$ref": "#/$defs/op_check_message"},
+        {"$ref": "#/$defs/op_model_sha256"},
+        {"$ref": "#/$defs/op_verify_bundle"}
+      ]
+    },
+    "op_parse_id": {
+      "if": {"properties": {"inputs": {"properties": {"operation": {"const": "parse_id"}}}}},
+      "then": {
+        "properties": {
+          "inputs": {
+            "properties": {
+              "operation": true,
+              "id": {"type": "string"},
+              "id_schemes": {"type": "array", "items": {"type": "string"}}
+            },
+            "required": ["id", "id_schemes"],
+            "additionalProperties": false
+          },
+          "expect": {
+            "properties": {
+              "library": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "ok": {"const": true},
+                      "scheme": {"$ref": "common.schema.json#/$defs/scheme"},
+                      "slug": {"type": "string"},
+                      "parsed": {"type": "object"}
+                    },
+                    "required": ["ok", "scheme", "slug", "parsed"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "ok": {"const": false},
+                      "code": {"enum": ["ID_MALFORMED", "ID_SCHEME_UNKNOWN"]},
+                      "step": {"enum": [1, 2, 3]}
+                    },
+                    "required": ["ok", "code", "step"],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "op_parse_header": {
+      "if": {"properties": {"inputs": {"properties": {"operation": {"const": "parse_header"}}}}},
+      "then": {
+        "properties": {
+          "inputs": {
+            "properties": {"operation": true, "envelope": {"type": "string"}},
+            "required": ["envelope"],
+            "additionalProperties": false
+          },
+          "expect": {
+            "properties": {
+              "library": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {"ok": {"const": true}, "header": {"type": "object"}},
+                    "required": ["ok", "header"],
+                    "additionalProperties": false
+                  },
+                  {"$ref": "#/$defs/failed"}
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "op_check_context": {
+      "if": {"properties": {"inputs": {"properties": {"operation": {"const": "check_context"}}}}},
+      "then": {
+        "properties": {
+          "inputs": {
+            "properties": {
+              "operation": true,
+              "header": {"description": "A header parse_header accepted.", "type": "object"}
+            },
+            "required": ["header"],
+            "additionalProperties": false
+          },
+          "expect": {"properties": {"library": {"oneOf": [{"$ref": "#/$defs/passed"}, {"$ref": "#/$defs/failed"}]}}}
+        }
+      }
+    },
+    "op_open": {
+      "if": {"properties": {"inputs": {"properties": {"operation": {"const": "open"}}}}},
+      "then": {
+        "properties": {
+          "inputs": {
+            "properties": {
+              "operation": true,
+              "envelope": {"type": "string"},
+              "key": {"description": "A key name in vectors/test-keys.json.", "type": "string"}
+            },
+            "required": ["envelope", "key"],
+            "additionalProperties": false
+          },
+          "expect": {
+            "properties": {
+              "library": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {"ok": {"const": true}, "header": {"type": "object"}, "plaintext": {"type": "string"}},
+                    "required": ["ok", "header", "plaintext"],
+                    "additionalProperties": false
+                  },
+                  {"$ref": "#/$defs/failed"}
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "op_seal": {
+      "if": {"properties": {"inputs": {"properties": {"operation": {"const": "seal"}}}}},
+      "then": {
+        "properties": {
+          "inputs": {
+            "properties": {
+              "operation": true,
+              "protected": {"$ref": "#/$defs/b64"},
+              "plaintext": {"description": "The record's exact text.", "type": "string"},
+              "cek": {"$ref": "#/$defs/b64"},
+              "iv": {"$ref": "#/$defs/b64"},
+              "encrypted_key": {"$ref": "#/$defs/b64"}
+            },
+            "required": ["protected", "plaintext", "cek", "iv", "encrypted_key"],
+            "additionalProperties": false
+          },
+          "expect": {
+            "properties": {
+              "library": {
+                "type": "object",
+                "properties": {"ok": {"const": true}, "envelope": {"type": "string"}},
+                "required": ["ok", "envelope"],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "op_check_record": {
+      "if": {"properties": {"inputs": {"properties": {"operation": {"const": "check_record"}}}}},
+      "then": {
+        "properties": {
+          "inputs": {
+            "properties": {
+              "operation": true,
+              "type": {"$ref": "common.schema.json#/$defs/action_type"},
+              "record": {"description": "The decrypted plaintext's exact text.", "type": "string"},
+              "header_model_sha256": {"$ref": "#/$defs/nullable_sha256"},
+              "registered_embedding_dim": {
+                "description": "The registered model's embedding_dim, or null for a delete.",
+                "oneOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]
+              }
+            },
+            "required": ["type", "record", "header_model_sha256", "registered_embedding_dim"],
+            "additionalProperties": false
+          },
+          "expect": {"properties": {"library": {"oneOf": [{"$ref": "#/$defs/passed"}, {"$ref": "#/$defs/failed"}]}}}
+        }
+      }
+    },
+    "op_check_metadata": {
+      "if": {"properties": {"inputs": {"properties": {"operation": {"const": "check_metadata"}}}}},
+      "then": {
+        "properties": {
+          "inputs": {
+            "properties": {
+              "operation": true,
+              "type": {"$ref": "common.schema.json#/$defs/action_type"},
+              "metadata": {
+                "description": "The submitted document's exact bytes, base64url, or null when none was submitted.",
+                "oneOf": [{"$ref": "#/$defs/b64"}, {"type": "null"}]
+              },
+              "header": {
+                "description": "The header's meta_sha256 and model_sha256; {} for a delete.",
+                "type": "object",
+                "properties": {
+                  "meta_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"},
+                  "model_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"}
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": ["type", "metadata", "header"],
+            "additionalProperties": false
+          },
+          "expect": {
+            "properties": {
+              "library": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {"ok": {"const": true}, "meta_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"}},
+                    "required": ["ok"],
+                    "additionalProperties": false
+                  },
+                  {"$ref": "#/$defs/failed"}
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "op_validate": {
+      "if": {"properties": {"inputs": {"properties": {"operation": {"const": "validate"}}}}},
+      "then": {
+        "properties": {
+          "inputs": {
+            "properties": {
+              "operation": true,
+              "schema": {"description": "A file in schemas/, without '.schema.json'.", "type": "string", "pattern": "^[a-z0-9.-]+$"},
+              "document": true
+            },
+            "required": ["schema", "document"],
+            "additionalProperties": false
+          },
+          "expect": {
+            "properties": {
+              "library": {
+                "type": "object",
+                "properties": {"ok": {"type": "boolean"}},
+                "required": ["ok"],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "op_check_message": {
+      "if": {"properties": {"inputs": {"properties": {"operation": {"const": "check_message"}}}}},
+      "then": {
+        "properties": {
+          "inputs": {
+            "properties": {
+              "operation": true,
+              "direction": {"enum": ["inbox", "outbox"]},
+              "message": {"type": "object"}
+            },
+            "required": ["direction", "message"],
+            "additionalProperties": false
+          },
+          "expect": {"properties": {"library": {"oneOf": [{"$ref": "#/$defs/passed"}, {"$ref": "#/$defs/failed"}]}}}
+        }
+      }
+    },
+    "op_model_sha256": {
+      "if": {"properties": {"inputs": {"properties": {"operation": {"const": "model_sha256"}}}}},
+      "then": {
+        "properties": {
+          "inputs": {
+            "properties": {
+              "operation": true,
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {"role": {"type": "string"}, "sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"}},
+                  "required": ["role", "sha256"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["files"],
+            "additionalProperties": false
+          },
+          "expect": {
+            "properties": {
+              "library": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "ok": {"const": true},
+                      "model_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"},
+                      "hashed_text": {"type": "string"}
+                    },
+                    "required": ["ok", "model_sha256", "hashed_text"],
+                    "additionalProperties": false
+                  },
+                  {"$ref": "#/$defs/failed"}
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "op_verify_bundle": {
+      "if": {"properties": {"inputs": {"properties": {"operation": {"const": "verify_bundle"}}}}},
+      "then": {
+        "properties": {
+          "inputs": {
+            "properties": {
+              "operation": true,
+              "config_resource": {
+                "description": "The config's resources[] entry: sha256 (bundle_sha256) and model_sha256.",
+                "type": "object",
+                "properties": {
+                  "sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"},
+                  "model_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"}
+                },
+                "required": ["sha256", "model_sha256"],
+                "additionalProperties": false
+              },
+              "manifest": {"description": "manifest.json's exact text.", "type": "string"},
+              "files": {
+                "description": "File name → content, base64url.",
+                "type": "object",
+                "additionalProperties": {"$ref": "#/$defs/b64"}
+              },
+              "installed": {
+                "description": "What the caller checks: either key may be absent, and the library checks only those given.",
+                "type": "object",
+                "properties": {
+                  "identity_app_version_code": {"type": "integer", "minimum": 1},
+                  "mediapipe": {"$ref": "common.schema.json#/$defs/dotted_version"}
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": ["config_resource", "manifest", "files", "installed"],
+            "additionalProperties": false
+          },
+          "expect": {
+            "properties": {
+              "library": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "ok": {"const": true},
+                      "bundle_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"},
+                      "model_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"}
+                    },
+                    "required": ["ok", "bundle_sha256", "model_sha256"],
+                    "additionalProperties": false
+                  },
+                  {"$ref": "#/$defs/failed"}
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "scenario_inputs": {
+      "type": "object",
+      "properties": {
+        "applications": {
+          "description": "PersonalID's state: each Application and its members.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/application"}
+        },
+        "vault": {"$ref": "#/$defs/vault"}
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    },
+    "application": {
+      "type": "object",
+      "properties": {
+        "application_id": {"$ref": "common.schema.json#/$defs/application_id"},
+        "vault_id": {"$ref": "common.schema.json#/$defs/vault_id"},
+        "status": {"enum": ["provisioning", "on", "draining", "off"]},
+        "vault_state": {"enum": ["pending_keys", "active", "removed"]},
+        "id_schemes": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/scheme"}},
+        "transport_kids": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/transport_kid"}},
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "user": {"type": "string", "minLength": 1},
+              "uaid": {"$ref": "common.schema.json#/$defs/uaid"},
+              "state": {"enum": ["active", "revoked"]}
+            },
+            "required": ["user", "uaid", "state"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["application_id", "vault_id", "status", "vault_state", "id_schemes", "transport_kids", "members"],
+      "additionalProperties": false
+    },
+    "vault": {
+      "description": "The vault's state before the first step.",
+      "type": "object",
+      "properties": {
+        "vault_id": {"$ref": "common.schema.json#/$defs/vault_id"},
+        "transport_keys": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kid": {"$ref": "common.schema.json#/$defs/transport_kid"},
+              "key": {"description": "A key name in vectors/test-keys.json.", "type": "string"}
+            },
+            "required": ["kid", "key"],
+            "additionalProperties": false
+          }
+        },
+        "applications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "application_id": {"$ref": "common.schema.json#/$defs/application_id"},
+              "id_schemes": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/scheme"}}
+            },
+            "required": ["application_id", "id_schemes"],
+            "additionalProperties": false
+          }
+        },
+        "models": {
+          "description": "Models already registered, as register_model would have left them.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "model_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"},
+              "default_threshold": {"type": "number"},
+              "embedding_dim": {"type": "integer", "minimum": 1},
+              "model_config": {"type": "string"}
+            },
+            "required": ["model_sha256", "default_threshold", "embedding_dim", "model_config"],
+            "additionalProperties": false
+          }
+        },
+        "matchers": {
+          "description": "Per modality, the enrolment and verification strategy IDs its matcher accepts.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "enroll": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/strategy_id"}},
+              "verify": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/strategy_id"}}
+            },
+            "required": ["enroll", "verify"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["vault_id", "transport_keys", "applications", "models", "matchers"],
+      "additionalProperties": false
     },
     "step": {
       "type": "object",
       "properties": {
         "at": {"$ref": "common.schema.json#/$defs/timestamp"},
         "submit": {"$ref": "#/$defs/submit"},
-        "deliver": {"$ref": "inbox.v1.schema.json"},
+        "deliver": {"$ref": "#/$defs/deliverable"},
         "tick": {"type": "object", "maxProperties": 0}
       },
       "required": ["at"],
@@ -98,7 +587,7 @@
           "type": "object",
           "properties": {
             "envelope": {"type": "string"},
-            "metadata": {"$ref": "common.schema.json#/$defs/base64url"}
+            "metadata": {"$ref": "#/$defs/b64"}
           },
           "required": ["envelope"],
           "additionalProperties": false
@@ -111,34 +600,77 @@
       "required": ["user", "request"],
       "additionalProperties": false
     },
+    "deliverable": {
+      "description": "An inbox message the vault receives. Actions and flag notices are valid against their schemas. A command need only pass inbox-command.v1's wrapper, since a command that fails the rest is one the vault answers with ARGS_INVALID.",
+      "type": "object",
+      "properties": {"type": {"enum": ["action", "command", "flag"]}},
+      "required": ["type"],
+      "allOf": [
+        {
+          "if": {"properties": {"type": {"const": "action"}}},
+          "then": {"$ref": "inbox-action.v1.schema.json"}
+        },
+        {
+          "if": {"properties": {"type": {"const": "command"}}},
+          "then": {"$ref": "inbox-command.v1.schema.json#/$defs/wrapper"}
+        },
+        {
+          "if": {"properties": {"type": {"const": "flag"}}},
+          "then": {"$ref": "inbox-flag.v1.schema.json"}
+        }
+      ]
+    },
+    "matcher": {
+      "description": "Stands for a value a vector can't fix, anywhere inside an expected message: {\"$type\": T}, any value of JSON Schema type T; or {\"$in\": [...]}, any one of the values listed.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {"$type": {"enum": ["null", "boolean", "integer", "number", "string", "array", "object"]}},
+          "required": ["$type"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {"$in": {"type": "array", "minItems": 1}},
+          "required": ["$in"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "message": {
+      "description": "An expected message: complete, except where a matcher stands for a value.",
+      "type": "object",
+      "required": ["ver", "type"]
+    },
     "personalid_expect": {
       "type": "object",
       "properties": {
         "steps": {
+          "description": "One entry for each submit step, in order.",
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "step": {"type": "integer", "minimum": 0},
+              "step": {"description": "The index, from 0, of the step in 'steps' this answers.", "type": "integer", "minimum": 0},
               "http": {"type": "integer"},
               "code": {"oneOf": [{"$ref": "common.schema.json#/$defs/code"}, {"type": "null"}]},
               "flagged": {"type": "boolean"},
-              "sends": {"type": "array", "items": {"type": "object"}}
+              "sends": {"type": "array", "items": {"$ref": "#/$defs/message"}}
             },
-            "required": ["step", "http", "code", "sends"],
+            "required": ["step", "http", "code", "flagged", "sends"],
             "additionalProperties": false
           }
         },
         "ledger": {
-          "type": "array",
-          "items": {
+          "description": "Every ledger row afterwards, keyed by action_id.",
+          "type": "object",
+          "additionalProperties": {
             "type": "object",
             "properties": {
-              "action_id": {"type": "string"},
               "state": {"enum": ["received", "enqueued", "processed", "rejected"]},
-              "flags": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/code"}}
+              "flags": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/code"}, "uniqueItems": true}
             },
-            "required": ["action_id", "state", "flags"],
+            "required": ["state", "flags"],
             "additionalProperties": false
           }
         }
@@ -150,12 +682,13 @@
       "type": "object",
       "properties": {
         "steps": {
+          "description": "One entry for each deliver and tick step, in order.",
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "step": {"type": "integer", "minimum": 0},
-              "outbox": {"type": "array", "items": {"type": "object"}},
+              "step": {"description": "The index, from 0, of the step in 'steps' this answers.", "type": "integer", "minimum": 0},
+              "outbox": {"type": "array", "items": {"$ref": "#/$defs/message"}},
               "ordered": {"type": "boolean"}
             },
             "required": ["step", "outbox"],
@@ -163,19 +696,18 @@
           }
         },
         "entries": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "vault_key": {"type": "string"},
-              "state": {"enum": ["active", "tombstoned", "pre_tombstoned"]}
-            },
-            "required": ["vault_key", "state"],
-            "additionalProperties": false
-          }
+          "description": "The state of every vault key afterwards, keyed by vault_key (P: the state names).",
+          "type": "object",
+          "additionalProperties": {"enum": ["active", "tombstoned", "pre_tombstoned"]}
         },
-        "pending": {"type": "array", "items": {"type": "string"}},
+        "pending": {
+          "description": "Action IDs still parked or waiting, with no result yet.",
+          "type": "array",
+          "items": {"type": "string"},
+          "uniqueItems": true
+        },
         "flagged": {
+          "description": "What V3 would report: actions whose result code is marked flagged in constants/codes.json, and flag notices received.",
           "type": "array",
           "items": {
             "type": "object",

@@ -5,7 +5,7 @@
   "description": "Vault → PersonalID: an operator undid a delete within its 72 hours (07 §6.3; D47 item 11). Applied once per undone ID.",
   "type": "object",
   "properties": {
-    "ver": {"const": 1},
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
     "type": {"const": "entry_reinstated"},
     "vault_id": {"$ref": "common.schema.json#/$defs/vault_id"},
     "vault_key": {"$ref": "common.schema.json#/$defs/composite_id"},

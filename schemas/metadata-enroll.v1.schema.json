@@ -2,10 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/dimagi/identity-protocols/schemas/metadata-enroll.v1.schema.json",
   "title": "Metadata document for an enrol, version 1 (metadata-enroll v1)",
-  "description": "The capture and device metadata submitted beside an enrol envelope (05 §4). An allow-list at every level: an unknown field, an out-of-schema value or a duplicate key is META_INVALID. PersonalID picks this schema when the header's type is 'enroll' (D50, review B1.5). It MUST NOT carry images, templates, hand landmarks or anything else describing hand geometry, names or case data. Types and bounds are proposals (P) that PR1a fixes with C2b.",
+  "description": "The capture and device metadata submitted beside an enrol envelope (05 §4). An allow-list at every level: an unknown field, an out-of-schema value or a duplicate key is META_INVALID. Before this schema applies, the text must be 05 §4's canonical text, at most 16 KiB (schemas/README.md). PersonalID picks this schema when the header's type is 'enroll' (D50, review B1.5). It MUST NOT carry images, templates, hand landmarks or anything else describing hand geometry, names or case data. Types and bounds are proposals (P, 05 §4), to be confirmed with C2b.",
   "type": "object",
   "properties": {
-    "ver": {"const": 1},
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
     "commcare_version": {"$ref": "common.schema.json#/$defs/printable_ascii_64"},
     "identity_app_version": {"$ref": "common.schema.json#/$defs/printable_ascii_64"},
     "device": {"$ref": "#/$defs/device"},
@@ -48,8 +48,8 @@
     "device": {
       "type": "object",
       "properties": {
-        "manufacturer": {"type": "string", "minLength": 1, "maxLength": 64},
-        "model": {"type": "string", "minLength": 1, "maxLength": 64},
+        "manufacturer": {"$ref": "common.schema.json#/$defs/printable_ascii_64"},
+        "model": {"$ref": "common.schema.json#/$defs/printable_ascii_64"},
         "sdk_int": {"type": "integer", "minimum": 21, "maximum": 99},
         "abi": {
           "description": "The ABI the identity app runs as, not the phone's supported list (D49).",
@@ -73,7 +73,7 @@
         "engaged_ms": {"type": "integer", "minimum": 0, "maximum": 600000},
         "torch": {"type": "boolean"},
         "outline_rotation": {
-          "description": "With outline_scale, the pose (05 §3.1). Both null for an unguided photo.",
+          "description": "With outline_scale, the pose (05 §3.1). Both null for an unguided photo, and null only together (P).",
           "oneOf": [
             {"type": "null"},
             {"type": "integer", "minimum": 0, "maximum": 359}

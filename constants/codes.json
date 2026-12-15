@@ -45,7 +45,7 @@
     ]
   },
   "vault_recheck": {
-    "description": "Also raised by the vault in an action result, from its own re-check of the header and IDs (05 §6). Flagged as at submission.",
+    "description": "Also raised by the vault in an action result, from its own re-check of the header and IDs (05 §6). Each is flagged as it is at submission (P: 05 §6 doesn't say).",
     "codes": [
       {"code": "ENVELOPE_MALFORMED", "flagged": false},
       {"code": "UNSUPPORTED_VERSION", "flagged": false},
@@ -58,8 +58,15 @@
       {"code": "CONSENT_REF_INVALID", "flagged": false}
     ]
   },
+  "vault_inbox": {
+    "description": "Raised by the vault in an action result when an inbox action disagrees with its own envelope: its action_id isn't the header's, or its envelope_sha256 isn't the envelope's (P: 07 §6.2 says the vault checks both but names no code). The result carries the message's action_id. Flagged, since only a PersonalID bug or a forged message causes it.",
+    "codes": [
+      {"code": "ACTION_ID_MISMATCH", "flagged": true},
+      {"code": "ENVELOPE_SHA256_MISMATCH", "flagged": true}
+    ]
+  },
   "command": {
-    "description": "A command_result's code on 'rejected' (07 §6.2; P).",
+    "description": "A command_result's code on 'rejected' (07 §6.2; P). ARGS_INVALID also answers a command name the vault doesn't know (P), and a command its issuer may not send (07 §6.2's 'Who may issue what').",
     "codes": [
       {"code": "VAULT_UNKNOWN"},
       {"code": "APPLICATION_UNKNOWN"},
@@ -78,6 +85,15 @@
       {"code": "FILE_SIZE_MISMATCH"},
       {"code": "MODEL_SHA256_MISMATCH"},
       {"code": "REQUIRES_UNMET"}
+    ]
+  },
+  "message": {
+    "description": "Outcomes of the check_message operation, which adds to a queue message's schema the cross-field rules a schema can't state (07 §6.2-§6.4). Library-level names, not wire codes (P), except that the vault answers the two inbox mismatches with the vault_inbox codes of the same names.",
+    "codes": [
+      {"code": "MESSAGE_INVALID"},
+      {"code": "ACTION_ID_MISMATCH"},
+      {"code": "ENVELOPE_SHA256_MISMATCH"},
+      {"code": "KID_VAULT_MISMATCH"}
     ]
   }
 }

@@ -2,9 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/dimagi/identity-protocols/schemas/inbox-command.v1.schema.json",
   "title": "Inbox message: command",
-  "description": "PersonalID → vault: an admin or provisioning command (07 §6.2). The vault processes each command_id once and answers with one command_result. A message that passes #/$defs/wrapper but whose args fail their command's schema is answered 'rejected' with ARGS_INVALID.",
+  "description": "PersonalID → vault: an admin or provisioning command (07 §6.2). The vault processes each command_id once and answers with one command_result. 'command' is a pattern, not a closed list, so any command whose wrapper (#/$defs/wrapper) is valid gets an answer. The vault answers 'rejected' with ARGS_INVALID when the rest fails: its command's args, or the issuer rule (#/$defs/authority). It answers a command it doesn't know (not in #/$defs/known_commands) the same way (P).",
   "allOf": [
     {"$ref": "#/$defs/wrapper"},
+    {"$ref": "#/$defs/authority"},
     {
       "if": {"properties": {"command": {"const": "create_vault"}}, "required": ["command"]},
       "then": {"properties": {"args": {"$ref": "#/$defs/args_create_vault"}}}
@@ -27,19 +28,28 @@
     }
   ],
   "$defs": {
-    "command_name": {
+    "known_commands": {
+      "description": "The commands a version-1 vault knows. Each has an args_<name> here and a result_<name> in outbox-command-result.v1.",
       "enum": ["create_vault", "register_application", "delete_entry", "retire_transport_key", "register_model"]
+    },
+    "authority": {
+      "description": "07 §6.2's 'Who may issue what': an identity_client (Connect) provisions only, so it may issue create_vault, register_application and a register_model that follows from one of them. A follow-on carries the issuer of the change that caused it. Everything else is personalid_admin's.",
+      "if": {
+        "properties": {"issued_by": {"properties": {"kind": {"const": "identity_client"}}, "required": ["kind"]}},
+        "required": ["issued_by"]
+      },
+      "then": {"properties": {"command": {"enum": ["create_vault", "register_application", "register_model"]}}}
     },
     "wrapper": {
       "type": "object",
       "properties": {
-        "ver": {"const": 1},
+        "ver": {"$ref": "common.schema.json#/$defs/ver1"},
         "type": {"const": "command"},
         "command_id": {
           "description": "Unique; the vault processes each once (D47 item 10c).",
           "$ref": "common.schema.json#/$defs/uuid4"
         },
-        "command": {"$ref": "#/$defs/command_name"},
+        "command": {"$ref": "common.schema.json#/$defs/command_name"},
         "issued_at": {"$ref": "common.schema.json#/$defs/timestamp"},
         "issued_by": {
           "description": "Who issued it, recorded by the vault log as 'who' (R8). Never a username.",
@@ -119,29 +129,23 @@
       "required": ["vault_id", "kid", "retired_at"]
     },
     "args_register_model": {
-      "description": "D50 A5. The vault checks that model_config's UTF-8 bytes hash to the model_config role's sha256, recomputes model_sha256 from the three role hashes (05 §8), reads default_threshold (a number) and stores the model's hash, default threshold and config text; any mismatch is MODEL_INVALID. Idempotent per vault and model_sha256. It never receives weights. Replies command_result {model_sha256, default_threshold}.",
+      "description": "D50 A5. The vault checks that model_config's UTF-8 bytes hash to the model_config role's sha256; that the text is strict JSON (no NaN or Infinity, no duplicate keys) with a finite default_threshold from -1 to 1 and a positive integer embedding_dim; and that model_sha256 recomputes from the three role hashes (05 §8). It stores the model's hash, default threshold, embedding size and config text. Any failure is MODEL_INVALID. Idempotent per vault and model_sha256. It never receives weights. Replies command_result {model_sha256, default_threshold}.",
       "type": "object",
       "properties": {
         "vault_id": {"$ref": "common.schema.json#/$defs/vault_id"},
         "model_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"},
         "files": {
           "description": "Exactly the three model roles, each once.",
-          "type": "array",
-          "minItems": 3,
           "maxItems": 3,
           "items": {
             "type": "object",
             "properties": {
-              "role": {"enum": ["embedding_weights", "landmarker", "model_config"]},
+              "role": {"$ref": "common.schema.json#/$defs/model_role"},
               "sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"}
             },
             "required": ["role", "sha256"]
           },
-          "allOf": [
-            {"contains": {"properties": {"role": {"const": "embedding_weights"}}}, "minContains": 1, "maxContains": 1},
-            {"contains": {"properties": {"role": {"const": "landmarker"}}}, "minContains": 1, "maxContains": 1},
-            {"contains": {"properties": {"role": {"const": "model_config"}}}, "minContains": 1, "maxContains": 1}
-          ]
+          "$ref": "common.schema.json#/$defs/model_role_files"
         },
         "model_config": {
           "description": "The exact palm_model.json text.",

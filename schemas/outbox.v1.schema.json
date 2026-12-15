@@ -5,7 +5,7 @@
   "description": "Every outbox message carries the inbox's wrapper, {\"ver\": 1, \"type\": …} (07 §6.3; D50, review B1.2). This schema dispatches on type; an unknown type fails, and PersonalID leaves such a message undeleted for the DLQ (07 §6.4).",
   "type": "object",
   "properties": {
-    "ver": {"const": 1},
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
     "type": {
       "enum": ["action_result", "command_result", "transport_key_published", "entry_reinstated", "vault_removed"]
     }

@@ -11,6 +11,7 @@ dev = [
     "cryptography>=44",
     "jsonschema>=4.23",
     "pytest>=8",
+    "referencing>=0.35",
 ]
 
 [tool.uv]

@@ -5,7 +5,7 @@
   "description": "The JWE plaintext of a delete action (05 §3.3). No biometric content; sealed so the header's context is integrity-bound. CommCare seals it with PR1c. Readers ignore unknown fields.",
   "type": "object",
   "properties": {
-    "ver": {"const": 1},
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
     "reason": {"$ref": "common.schema.json#/$defs/delete_reason"},
     "note": {
       "description": "Optional. MUST NOT contain personal data.",

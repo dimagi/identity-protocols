@@ -5,18 +5,20 @@
   "description": "Vault → PersonalID: a new transport public key (07 §6.3), after create_vault or retire_transport_key. PersonalID creates the TransportKey, storing signature verbatim, and activates the vault. Applied once per kid.",
   "type": "object",
   "properties": {
-    "ver": {"const": 1},
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
     "type": {"const": "transport_key_published"},
     "vault_id": {"$ref": "common.schema.json#/$defs/vault_id"},
-    "kid": {"$ref": "common.schema.json#/$defs/transport_kid"},
+    "kid": {
+      "description": "Its vault part equals vault_id; otherwise PersonalID leaves the message unapplied (check_message: KID_VAULT_MISMATCH).",
+      "$ref": "common.schema.json#/$defs/transport_kid"
+    },
     "alg": {
       "description": "The key's own algorithm. PersonalID never serves it in the config, whose alg is the constant RSA-OAEP-256+A256GCM (07 §3.2, review B2.5).",
       "const": "RSA-OAEP-256"
     },
     "public_key": {
       "description": "SubjectPublicKeyInfo DER, base64url.",
-      "allOf": [{"$ref": "common.schema.json#/$defs/base64url"}],
-      "minLength": 1
+      "$ref": "common.schema.json#/$defs/base64url_nonempty"
     },
     "signature": {
       "description": "Reserved (D46): null until signed transport keys are built. Stored and served byte for byte."

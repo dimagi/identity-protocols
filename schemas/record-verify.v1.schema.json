@@ -5,7 +5,7 @@
   "description": "The JWE plaintext of a verify action (05 §3.2). Readers ignore unknown fields. The vault's further checks are those of the enrol record (record-enroll.v1), all RECORD_INVALID. Samples are discarded after scoring (R4a).",
   "type": "object",
   "properties": {
-    "ver": {"const": 1},
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
     "modality": {"$ref": "common.schema.json#/$defs/modality"},
     "strategy": {
       "description": "The verification strategy the identity app used (05 §3.2).",
@@ -13,9 +13,10 @@
     },
     "model": {"$ref": "record-enroll.v1.schema.json#/$defs/model"},
     "samples": {
-      "description": "At least one; the verification strategy sets how many.",
+      "description": "1 to 32; the verification strategy sets how many (05 §3.2; constants/limits.json).",
       "type": "array",
       "minItems": 1,
+      "maxItems": 32,
       "items": {
         "type": "object",
         "properties": {
@@ -23,10 +24,7 @@
             "description": "The hand the sample was captured as, identified and enforced by the identity app (D49).",
             "$ref": "common.schema.json#/$defs/hand"
           },
-          "vector": {
-            "allOf": [{"$ref": "common.schema.json#/$defs/base64url"}],
-            "minLength": 1
-          }
+          "vector": {"$ref": "common.schema.json#/$defs/base64url_nonempty"}
         },
         "required": ["hand", "vector"]
       }

@@ -5,7 +5,7 @@
   "description": "Every inbox message is JSON with ver 1 and a type: action, command or flag (07 §6.2). This schema dispatches on type; an unknown type fails.",
   "type": "object",
   "properties": {
-    "ver": {"const": 1},
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
     "type": {"enum": ["action", "command", "flag"]}
   },
   "required": ["ver", "type"],

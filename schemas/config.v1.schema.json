@@ -5,7 +5,7 @@
   "description": "One Application's config, as served by GET identity/applications/ (07 §3.2) and stored by CommCare as exact text (06 §7). Not an allow-list: readers ignore unknown fields. Values a later PersonalID may extend (actions, mode, modality) are patterns, not closed lists. A config_ver above 1 is unusable until CommCare updates (06 §7.1).",
   "type": "object",
   "properties": {
-    "config_ver": {"const": 1},
+    "config_ver": {"type": "integer", "const": 1},
     "application_id": {"$ref": "common.schema.json#/$defs/application_id"},
     "environment": {
       "description": "The vault account the Application's vault lives in (07 §2.2).",
@@ -109,8 +109,7 @@
         },
         "public_key": {
           "description": "SubjectPublicKeyInfo DER, base64url (05 §5).",
-          "allOf": [{"$ref": "common.schema.json#/$defs/base64url"}],
-          "minLength": 1
+          "$ref": "common.schema.json#/$defs/base64url_nonempty"
         },
         "signature": {
           "description": "Reserved (D46). null until signed transport keys are built; readers MUST accept null and any JSON value, and pass it on verbatim (06 §7.2)."

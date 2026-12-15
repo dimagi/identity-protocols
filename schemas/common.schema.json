@@ -11,6 +11,11 @@
       "maxLength": 64,
       "pattern": "^[0-9a-f]{64}$"
     },
+    "ver1": {
+      "description": "A document's 'ver' of 1, written as the integer token 1: '1.0' and '\"1\"' don't qualify (schemas/README.md).",
+      "type": "integer",
+      "const": 1
+    },
     "uaid": {
       "description": "10 characters of lowercase Crockford base32 (05 §1.1).",
       "type": "string",
@@ -42,7 +47,7 @@
       "pattern": "^[a-z]{1,8}-[0-9]{1,3}$"
     },
     "composite_id": {
-      "description": "A composite ID that passes the validation loop's step 1 only: at most 64 characters, a scheme token, then a body of printable ASCII without spaces (05 §1.2-§1.3). The scheme's own body grammar is checked by the loop, never by a schema (D5a).",
+      "description": "A composite ID that passes the validation loop's step 1 only: at most 64 characters, a scheme token, then a body of printable ASCII without spaces (05 §1.2-§1.3; 'ASCII' read as printable ASCII without spaces, P). The scheme's own body grammar is checked by the loop, never by a schema (D5a).",
       "type": "string",
       "minLength": 1,
       "maxLength": 64,
@@ -88,17 +93,34 @@
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]*$"
     },
+    "base64url_nonempty": {
+      "description": "Non-empty base64url without padding.",
+      "$ref": "#/$defs/base64url",
+      "minLength": 1
+    },
     "hand": {
       "description": "A hand (05 §3).",
-      "enum": ["left", "right"]
+      "enum": [
+        "left",
+        "right"
+      ]
     },
     "action_type": {
       "description": "An action type (05 §2).",
-      "enum": ["enroll", "verify", "delete"]
+      "enum": [
+        "enroll",
+        "verify",
+        "delete"
+      ]
     },
     "delete_reason": {
       "description": "Why an entry is deleted (05 §3.3); admin deletes use the same codes (07 §5).",
-      "enum": ["consent_withdrawn", "duplicate_enrolment", "error", "other"]
+      "enum": [
+        "consent_withdrawn",
+        "duplicate_enrolment",
+        "error",
+        "other"
+      ]
     },
     "code": {
       "description": "A result or rejection code, checked against a pattern, not a closed list (05 §6; D50, review B1.6). Known codes are in constants/codes.json.",
@@ -114,6 +136,67 @@
       "description": "A dotted numeric version such as '1.1.1'. Compared part by part, a missing part counting as 0 (05 §8).",
       "type": "string",
       "pattern": "^[0-9]{1,9}(\\.[0-9]{1,9}){0,7}$"
+    },
+    "command_name": {
+      "description": "A command name, such as 'delete_entry'. A pattern, not a closed list, so a command the vault doesn't know still gets a command_result (rejected, ARGS_INVALID; P). The known commands are inbox-command.v1's.",
+      "type": "string",
+      "pattern": "^[a-z][a-z_]{0,39}$"
+    },
+    "model_role": {
+      "description": "A model role, whose file model_sha256 covers (05 §8; constants/model.json).",
+      "enum": [
+        "embedding_weights",
+        "landmarker",
+        "model_config"
+      ]
+    },
+    "model_role_files": {
+      "description": "A files list in which each model role appears exactly once (05 §8). Entries under other roles are allowed here; a schema that refers to this may forbid them.",
+      "type": "array",
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "role": {
+                "const": "embedding_weights"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "role": {
+                "const": "landmarker"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        },
+        {
+          "contains": {
+            "properties": {
+              "role": {
+                "const": "model_config"
+              }
+            },
+            "required": [
+              "role"
+            ]
+          },
+          "minContains": 1,
+          "maxContains": 1
+        }
+      ]
     }
   }
 }
