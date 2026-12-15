@@ -1,8 +1,10 @@
-"""Shared helpers for the PR1a harness: loading schemas with ECMA-262 pattern semantics, strict JSON."""
+"""Shared helpers for the harness: schemas with the validator rules of schemas/README.md, strict JSON,
+canonical base64url, and the published constants."""
 
 from __future__ import annotations
 
 import base64
+import binascii
 import functools
 import json
 import pathlib
@@ -20,7 +22,7 @@ CONSTANTS = REPO / "constants"
 BASE_URI = "https://github.com/dimagi/identity-protocols/schemas/"
 
 
-def _ecma_regex(pattern: str) -> re.Pattern:
+def ecma_regex(pattern: str) -> re.Pattern:
     """Compile an ECMA-262 pattern for Python.
 
     Python's '$' also matches just before a final newline, so 'abc\\n' would pass '^[a-z]+$'.
@@ -32,7 +34,7 @@ def _ecma_regex(pattern: str) -> re.Pattern:
     return re.compile(pattern)
 
 
-_compiled = functools.lru_cache(maxsize=None)(_ecma_regex)
+_compiled = functools.lru_cache(maxsize=None)(ecma_regex)
 
 
 def _pattern(validator, patrn, instance, schema):
@@ -40,7 +42,13 @@ def _pattern(validator, patrn, instance, schema):
         yield ValidationError(f"{instance!r} does not match {patrn!r}")
 
 
-EcmaValidator = jsonschema.validators.extend(Draft202012Validator, {"pattern": _pattern})
+def _is_integer(checker, instance) -> bool:
+    """An integer is an integer token: 1.0 (a JSON number with a fraction) is not one."""
+    return isinstance(instance, int) and not isinstance(instance, bool)
+
+
+_TYPES = Draft202012Validator.TYPE_CHECKER.redefine("integer", _is_integer)
+EcmaValidator = jsonschema.validators.extend(Draft202012Validator, {"pattern": _pattern}, type_checker=_TYPES)
 
 
 @functools.cache
@@ -61,6 +69,12 @@ def registry() -> Registry:
 @functools.cache
 def validator(name: str) -> EcmaValidator:
     return EcmaValidator(schemas()[name], registry=registry())
+
+
+@functools.cache
+def ref_validator(ref: str) -> EcmaValidator:
+    """A validator for one subschema, such as 'envelope-header.v1.schema.json#/$defs/structure'."""
+    return EcmaValidator({"$ref": BASE_URI + ref}, registry=registry())
 
 
 def errors(name: str, instance) -> list[ValidationError]:
@@ -84,34 +98,74 @@ def _no_duplicates(pairs):
     return seen
 
 
-def strict_loads(text: str | bytes):
-    """json.loads that refuses duplicate keys at any level, and NaN/Infinity."""
+def _bad_constant(name):
+    raise ValueError(f"non-JSON constant {name}")
 
-    def _bad_constant(name):
-        raise ValueError(f"non-JSON constant {name}")
 
-    return json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_bad_constant)
+def strict_loads(data: str | bytes):
+    """Parse JSON refusing duplicate keys at any level, NaN and Infinity. Bytes must be UTF-8 without a
+    byte-order mark: json.loads would otherwise accept a BOM, UTF-16 and UTF-32."""
+    if isinstance(data, bytes):
+        if data.startswith(b"\xef\xbb\xbf"):
+            raise ValueError("byte-order mark")
+        data = data.decode("utf-8")  # strict: invalid UTF-8 raises
+    return json.loads(data, object_pairs_hook=_no_duplicates, parse_constant=_bad_constant)
 
 
 def b64u_decode(s: str) -> bytes:
+    """Decode canonical base64url without padding: one encoding per byte string, so non-zero pad bits
+    in the last character are refused."""
     if not re.fullmatch(r"[A-Za-z0-9_-]*", s) or len(s) % 4 == 1:
         raise ValueError("not base64url without padding")
-    return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+    try:
+        raw = base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+    except binascii.Error as e:
+        raise ValueError(str(e)) from e
+    if b64u_encode(raw) != s:
+        raise ValueError("non-canonical base64url")
+    return raw
 
 
 def b64u_encode(b: bytes) -> str:
     return base64.urlsafe_b64encode(b).rstrip(b"=").decode("ascii")
 
 
+def _constant(name: str) -> dict:
+    return json.loads((CONSTANTS / f"{name}.json").read_text("utf-8"))
+
+
 @functools.cache
 def codes() -> dict:
-    return json.loads((CONSTANTS / "codes.json").read_text("utf-8"))
+    return _constant("codes")
 
 
 @functools.cache
 def strategies() -> dict:
-    return json.loads((CONSTANTS / "strategies.json").read_text("utf-8"))
+    return _constant("strategies")
+
+
+@functools.cache
+def limits() -> dict:
+    """The published limits, as name -> value."""
+    return {k: v["value"] for k, v in _constant("limits").items() if isinstance(v, dict)}
+
+
+@functools.cache
+def model_constants() -> dict:
+    return _constant("model")
+
+
+def code_sections() -> dict[str, dict]:
+    return {name: section for name, section in codes().items() if isinstance(section, dict)}
 
 
 def known_codes() -> set[str]:
-    return {c["code"] for section in codes().values() if isinstance(section, dict) for c in section["codes"]}
+    return {c["code"] for section in code_sections().values() for c in section["codes"]}
+
+
+def flagged_codes(*sections: str) -> set[str]:
+    return {c["code"] for s in sections for c in code_sections()[s]["codes"] if c.get("flagged")}
+
+
+def submission_codes() -> dict[str, dict]:
+    return {c["code"]: c for c in code_sections()["submission"]["codes"]}
