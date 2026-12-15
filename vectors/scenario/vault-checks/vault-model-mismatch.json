@@ -3,6 +3,12 @@
   "kind": "scenario",
   "group": "vault-checks",
   "description": "Both models are registered; the entry was enrolled under one and the verify names the other: MODEL_MISMATCH. Re-enrolment is needed (D11).",
+  "requires": {
+    "vault": [
+      "V1c",
+      "V2"
+    ]
+  },
   "inputs": {
     "vault": {
       "vault_id": "vlt_test0vt0a00000000000000000",
@@ -24,11 +30,13 @@
         {
           "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
           "default_threshold": 0.5,
+          "embedding_dim": 512,
           "model_config": "{\n  \"synthetic\": true,\n  \"note\": \"Synthetic model config for identity-protocols test vectors. Not a real model.\",\n  \"name\": \"synthetic-test-1\",\n  \"embedding_dim\": 512,\n  \"default_threshold\": 0.5,\n  \"thresholds\": [\n    {\n      \"far\": 0.01,\n      \"threshold\": 0.4\n    },\n    {\n      \"far\": 0.001,\n      \"threshold\": 0.5\n    },\n    {\n      \"far\": 0.0001,\n      \"threshold\": 0.6\n    }\n  ]\n}\n"
         },
         {
           "model_sha256": "27bacc0317012a82bbdc87244ac288cba3d910ba8edd0e4cde78917d834b2474",
           "default_threshold": 0.6,
+          "embedding_dim": 512,
           "model_config": "{\n  \"synthetic\": true,\n  \"note\": \"Synthetic model config for identity-protocols test vectors. Not a real model.\",\n  \"name\": \"synthetic-test-2\",\n  \"embedding_dim\": 512,\n  \"default_threshold\": 0.6,\n  \"thresholds\": [\n    {\n      \"far\": 0.01,\n      \"threshold\": 0.5\n    },\n    {\n      \"far\": 0.001,\n      \"threshold\": 0.6\n    },\n    {\n      \"far\": 0.0001,\n      \"threshold\": 0.7\n    }\n  ]\n}\n"
         }
       ],
@@ -118,12 +126,9 @@
           ]
         }
       ],
-      "entries": [
-        {
-          "vault_key": "uk-1-k3f9q2abcd-666f8081-d938-44ed-930f-e7d9c79b3651",
-          "state": "active"
-        }
-      ],
+      "entries": {
+        "uk-1-k3f9q2abcd-666f8081-d938-44ed-930f-e7d9c79b3651": "active"
+      },
       "pending": [],
       "flagged": []
     }

@@ -3,6 +3,12 @@
   "kind": "scenario",
   "group": "validation-loop",
   "description": "worker-a enrols; worker-b verifies worker-a's vault key. A referenced vault key gets no ownership check (02 \u00a72.13): both accepted, nothing flagged.",
+  "requires": {
+    "personalid": [
+      "P2a",
+      "P2b"
+    ]
+  },
   "inputs": {
     "applications": [
       {
@@ -61,6 +67,7 @@
           "step": 0,
           "http": 202,
           "code": null,
+          "flagged": false,
           "sends": [
             {
               "ver": 1,
@@ -77,6 +84,7 @@
           "step": 1,
           "http": 202,
           "code": null,
+          "flagged": false,
           "sends": [
             {
               "ver": 1,
@@ -90,18 +98,16 @@
           ]
         }
       ],
-      "ledger": [
-        {
-          "action_id": "uk-1-k3f9q2abcd-d93d8181-214a-42cc-9e69-470542502b79",
+      "ledger": {
+        "uk-1-k3f9q2abcd-d93d8181-214a-42cc-9e69-470542502b79": {
           "state": "enqueued",
           "flags": []
         },
-        {
-          "action_id": "uk-1-m7wx4trs2e-d4f759c5-4399-40c1-85f8-ef5b4c4e0834",
+        "uk-1-m7wx4trs2e-d4f759c5-4399-40c1-85f8-ef5b4c4e0834": {
           "state": "enqueued",
           "flags": []
         }
-      ]
+      }
     }
   }
 }

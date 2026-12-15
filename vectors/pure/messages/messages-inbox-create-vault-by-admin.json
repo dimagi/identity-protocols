@@ -1,0 +1,37 @@
+{
+  "id": "messages-inbox-create-vault-by-admin",
+  "kind": "pure",
+  "group": "messages",
+  "description": "create_vault issued by an admin, as a retry of a vault stuck in pending_keys (07 \u00a75).",
+  "inputs": {
+    "operation": "validate",
+    "schema": "inbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "command",
+      "command_id": "41027a95-cebb-4182-b536-96f0e265f589",
+      "command": "create_vault",
+      "issued_at": "2027-01-15T09:01:00.000Z",
+      "issued_by": {
+        "kind": "personalid_admin",
+        "ref": "1"
+      },
+      "args": {
+        "vault_id": "vlt_test0vt0a00000000000000000",
+        "applications": [
+          {
+            "application_id": "app_test0app0a0000000000000000",
+            "id_schemes": [
+              "uk-1"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

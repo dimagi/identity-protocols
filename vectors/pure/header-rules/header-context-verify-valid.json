@@ -1,0 +1,34 @@
+{
+  "id": "header-context-verify-valid",
+  "kind": "pure",
+  "group": "header-rules",
+  "description": "A valid verify context: no consent_ref.",
+  "inputs": {
+    "operation": "check_context",
+    "header": {
+      "alg": "RSA-OAEP-256",
+      "enc": "A256GCM",
+      "kid": "vlt_test0vt0a00000000000000000:t1",
+      "typ": "identity-action",
+      "cty": "application/json",
+      "ver": 1,
+      "type": "verify",
+      "action_id": "uk-1-k3f9q2abcd-5a3423bc-bd51-4666-b2bc-e1ee74f266c2",
+      "application_id": "app_test0app0a0000000000000000",
+      "vault_key": "uk-1-m7wx4trs2e-cb493e9d-bfa8-4371-af73-cbbe1bfbb0fe",
+      "context": {
+        "form_instance_id": "77769630-dd21-4bb5-8ffa-90e6f21ab0b9",
+        "case_id": "52c77960-2ea3-42c9-a16d-e76e56595c14",
+        "created_at": "2027-01-15T08:55:00.000Z"
+      },
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+      "meta_sha256": "935a7ad9d0362af17c9e986029b7a0efb840ed0d0dbf35db7bdee8ba58e442aa",
+      "attachments": []
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

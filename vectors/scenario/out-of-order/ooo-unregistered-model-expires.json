@@ -3,6 +3,12 @@
   "kind": "scenario",
   "group": "out-of-order",
   "description": "A verify for a model the vault never registers waits like a parked verify, then resolves 30 days after PersonalID's received_at as MODEL_NOT_REGISTERED, samples discarded.",
+  "requires": {
+    "vault": [
+      "V1c",
+      "V2"
+    ]
+  },
   "inputs": {
     "vault": {
       "vault_id": "vlt_test0vt0a00000000000000000",
@@ -115,12 +121,9 @@
           ]
         }
       ],
-      "entries": [
-        {
-          "vault_key": "uk-1-k3f9q2abcd-14e10022-82af-483d-9521-3fe813fc93c5",
-          "state": "active"
-        }
-      ],
+      "entries": {
+        "uk-1-k3f9q2abcd-14e10022-82af-483d-9521-3fe813fc93c5": "active"
+      },
       "pending": [],
       "flagged": []
     }

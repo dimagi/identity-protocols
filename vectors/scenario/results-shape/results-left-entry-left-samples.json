@@ -2,7 +2,12 @@
   "id": "results-left-entry-left-samples",
   "kind": "scenario",
   "group": "results-shape",
-  "description": "A left-hand entry, then a verify of left samples. The enrol result reports its hand and templates stored; the verify result has decision, score, the threshold applied (the registered model's default, 0.5) and model_sha256. Any pairs each carry a score. How the matcher reaches the score and decision is V2's, not checked here (D48).",
+  "description": "A left-hand entry, then a verify of left samples. The enrol result reports its hand and templates stored; the verify result has decision, score, the threshold applied (the registered model's default, 0.5) and model_sha256. Any pairs each carry a score. How the matcher reaches the score and decision is V2's, not checked here (D48); V1c's stub reports the registered default as the threshold.",
+  "requires": {
+    "vault": [
+      "V1c"
+    ]
+  },
   "inputs": {
     "vault": {
       "vault_id": "vlt_test0vt0a00000000000000000",
@@ -24,6 +29,7 @@
         {
           "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
           "default_threshold": 0.5,
+          "embedding_dim": 512,
           "model_config": "{\n  \"synthetic\": true,\n  \"note\": \"Synthetic model config for identity-protocols test vectors. Not a real model.\",\n  \"name\": \"synthetic-test-1\",\n  \"embedding_dim\": 512,\n  \"default_threshold\": 0.5,\n  \"thresholds\": [\n    {\n      \"far\": 0.01,\n      \"threshold\": 0.4\n    },\n    {\n      \"far\": 0.001,\n      \"threshold\": 0.5\n    },\n    {\n      \"far\": 0.0001,\n      \"threshold\": 0.6\n    }\n  ]\n}\n"
         }
       ],
@@ -126,12 +132,9 @@
           ]
         }
       ],
-      "entries": [
-        {
-          "vault_key": "uk-1-k3f9q2abcd-67b0c133-0554-452e-a87d-49f6e7219eca",
-          "state": "active"
-        }
-      ],
+      "entries": {
+        "uk-1-k3f9q2abcd-67b0c133-0554-452e-a87d-49f6e7219eca": "active"
+      },
       "pending": [],
       "flagged": []
     }

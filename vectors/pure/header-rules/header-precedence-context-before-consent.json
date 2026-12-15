@@ -1,0 +1,36 @@
+{
+  "id": "header-precedence-context-before-consent",
+  "kind": "pure",
+  "group": "header-rules",
+  "description": "A verify with a bad case_id and a consent_ref: the context stage comes first, so CONTEXT_INVALID.",
+  "inputs": {
+    "operation": "check_context",
+    "header": {
+      "alg": "RSA-OAEP-256",
+      "enc": "A256GCM",
+      "kid": "vlt_test0vt0a00000000000000000:t1",
+      "typ": "identity-action",
+      "cty": "application/json",
+      "ver": 1,
+      "type": "verify",
+      "action_id": "uk-1-k3f9q2abcd-89926250-74d4-420b-9879-71a8b07d3466",
+      "application_id": "app_test0app0a0000000000000000",
+      "vault_key": "uk-1-m7wx4trs2e-ac8ef30c-bdd1-4eb8-891d-26151bf4b03c",
+      "context": {
+        "form_instance_id": "236e6618-5e43-445c-a310-ea9e1b906d98",
+        "case_id": "case 0001",
+        "created_at": "2027-01-15T08:55:00.000Z",
+        "consent_ref": "palm-consent-v1"
+      },
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+      "meta_sha256": "fe4415fb0838ed0ffdd99bd55395876afb96c295e19cdfdf66a52e3e5a99a6b5",
+      "attachments": []
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "CONTEXT_INVALID"
+    }
+  }
+}

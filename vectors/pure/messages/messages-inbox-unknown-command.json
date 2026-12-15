@@ -2,7 +2,7 @@
   "id": "messages-inbox-unknown-command",
   "kind": "pure",
   "group": "messages",
-  "description": "A command this version doesn't define.",
+  "description": "A command this version doesn't define, from an admin. Its wrapper is valid, so it reaches the vault, which answers ARGS_INVALID (P; vault-unknown-command).",
   "inputs": {
     "operation": "validate",
     "schema": "inbox.v1",
@@ -17,16 +17,13 @@
         "ref": "1"
       },
       "args": {
-        "vault_id": "vlt_test0vt0a00000000000000000",
-        "application_id": "app_test0app0a0000000000000000",
-        "vault_key": "uk-1-k3f9q2abcd-67d596f7-6a17-4471-816a-5e3e3c59745f",
-        "reason": "consent_withdrawn"
+        "vault_id": "vlt_test0vt0a00000000000000000"
       }
     }
   },
   "expect": {
     "library": {
-      "ok": false
+      "ok": true
     }
   }
 }

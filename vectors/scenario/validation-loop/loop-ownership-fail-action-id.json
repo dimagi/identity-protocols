@@ -3,6 +3,12 @@
   "kind": "scenario",
   "group": "validation-loop",
   "description": "worker-b submits an enrol whose action_id embeds worker-a's uaid: ID_NOT_OWNED, flagged, and a flag notice goes to the vault. No ledger row.",
+  "requires": {
+    "personalid": [
+      "P2a",
+      "P2b"
+    ]
+  },
   "inputs": {
     "applications": [
       {
@@ -72,7 +78,7 @@
           ]
         }
       ],
-      "ledger": []
+      "ledger": {}
     }
   }
 }

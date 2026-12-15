@@ -3,6 +3,12 @@
   "kind": "scenario",
   "group": "validation-loop",
   "description": "The same action_id resubmitted with a different envelope (another digest) is not a replay: ID_COLLISION, flagged. The notice names the earlier action, which has the same ID.",
+  "requires": {
+    "personalid": [
+      "P2a",
+      "P2b"
+    ]
+  },
   "inputs": {
     "applications": [
       {
@@ -61,6 +67,7 @@
           "step": 0,
           "http": 202,
           "code": null,
+          "flagged": false,
           "sends": [
             {
               "ver": 1,
@@ -99,15 +106,14 @@
           ]
         }
       ],
-      "ledger": [
-        {
-          "action_id": "uk-1-k3f9q2abcd-153e0f08-0baf-4882-a3ec-0bd729d93582",
+      "ledger": {
+        "uk-1-k3f9q2abcd-153e0f08-0baf-4882-a3ec-0bd729d93582": {
           "state": "enqueued",
           "flags": [
             "ID_COLLISION"
           ]
         }
-      ]
+      }
     }
   }
 }

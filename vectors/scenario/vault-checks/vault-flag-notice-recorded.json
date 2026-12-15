@@ -3,6 +3,11 @@
   "kind": "scenario",
   "group": "vault-checks",
   "description": "A flag notice from PersonalID changes no entry and gets no reply; the vault records it for V3's report.",
+  "requires": {
+    "vault": [
+      "V1c"
+    ]
+  },
   "inputs": {
     "vault": {
       "vault_id": "vlt_test0vt0a00000000000000000",
@@ -24,6 +29,7 @@
         {
           "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
           "default_threshold": 0.5,
+          "embedding_dim": 512,
           "model_config": "{\n  \"synthetic\": true,\n  \"note\": \"Synthetic model config for identity-protocols test vectors. Not a real model.\",\n  \"name\": \"synthetic-test-1\",\n  \"embedding_dim\": 512,\n  \"default_threshold\": 0.5,\n  \"thresholds\": [\n    {\n      \"far\": 0.01,\n      \"threshold\": 0.4\n    },\n    {\n      \"far\": 0.001,\n      \"threshold\": 0.5\n    },\n    {\n      \"far\": 0.0001,\n      \"threshold\": 0.6\n    }\n  ]\n}\n"
         }
       ],
@@ -68,7 +74,7 @@
           "outbox": []
         }
       ],
-      "entries": [],
+      "entries": {},
       "pending": [],
       "flagged": [
         {

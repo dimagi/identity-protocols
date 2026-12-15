@@ -3,6 +3,12 @@
   "kind": "scenario",
   "group": "vault-checks",
   "description": "register_model whose file hashes don't give its model_sha256: rejected, MODEL_INVALID.",
+  "requires": {
+    "vault": [
+      "V1c",
+      "V2"
+    ]
+  },
   "inputs": {
     "vault": {
       "vault_id": "vlt_test0vt0a00000000000000000",
@@ -88,7 +94,7 @@
           ]
         }
       ],
-      "entries": [],
+      "entries": {},
       "pending": [],
       "flagged": []
     }

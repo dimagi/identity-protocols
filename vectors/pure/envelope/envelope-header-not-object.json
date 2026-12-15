@@ -4,7 +4,7 @@
   "group": "envelope",
   "description": "The protected header is a JSON array, not an object: ENVELOPE_MALFORMED.",
   "inputs": {
-    "operation": "check_header",
+    "operation": "parse_header",
     "envelope": "WyJhbGciLCJlbmMiXQ.VGuZHjOeafn7aw6733GX_W0pK0BZ_sNHzrHTgEI9QqN6SX1R4EXRsrFEtrgj0UjeTQKE_lBNz8lNvFZ_MEdZ-AlANy_a2VvCvwPL7wpqek7AyyPhLCVW2AyyjrmhX-wqScakbCUtFIc7qJmrmhxZFK2gugVXhTZQXAr1POFyGsIfJnpCMlH6XFzE2r7dIdkbp2_6j319TryLUdJ7N135ft_pBy2i0sVPx5krz4UGJjx4ZDGyG7V2T_9-NmoDewDaYn1Y5rwphnXx_Sit_KqluFOgs9zZhukcm3NDh8iYQM58OiDmfD_JctG6LJrkTnRKf2IqDCnDuxai78fWGac9qXWiCQH2Mhhu8iKAd9OYchjEB9g6foxEKijraHhExeJkq8pWtSCBHPt2NNe_t9aBJRovQoWLwDCaJnvzGTgga84sT5uk3bMEUUojB1fDyfq0JApMfaUDkmvln7braYNEQQUtQ3aDNRA0uWPfpW5nxH3fu_SHCh-5ouX8CuvhpNC7.mFGHpkcOaZrdqpRo.783W37_PNdJ_jthg1VLNXDB1BkFwH3ft8FQ.Oe4Io-5PStZID1DARidItA"
   },
   "expect": {

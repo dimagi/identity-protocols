@@ -3,6 +3,15 @@
   "kind": "scenario",
   "group": "validation-loop",
   "description": "worker-a enrols vault key uk-1-<a>-U; worker-b verifies uk-1-<b>-U, the same UUID under another uaid. PersonalID does no lookup on referenced vault keys, so it accepts and flags nothing. The vault looks up the full ID only, finds no entry, parks the verify, never scores it against the enrol, and resolves it after 30 days as ENROLMENT_NOT_RECEIVED, unflagged (D32, D47 item 12).",
+  "requires": {
+    "personalid": [
+      "P2a",
+      "P2b"
+    ],
+    "vault": [
+      "V1c"
+    ]
+  },
   "inputs": {
     "applications": [
       {
@@ -50,6 +59,7 @@
         {
           "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
           "default_threshold": 0.5,
+          "embedding_dim": 512,
           "model_config": "{\n  \"synthetic\": true,\n  \"note\": \"Synthetic model config for identity-protocols test vectors. Not a real model.\",\n  \"name\": \"synthetic-test-1\",\n  \"embedding_dim\": 512,\n  \"default_threshold\": 0.5,\n  \"thresholds\": [\n    {\n      \"far\": 0.01,\n      \"threshold\": 0.4\n    },\n    {\n      \"far\": 0.001,\n      \"threshold\": 0.5\n    },\n    {\n      \"far\": 0.0001,\n      \"threshold\": 0.6\n    }\n  ]\n}\n"
         }
       ],
@@ -123,6 +133,7 @@
           "step": 0,
           "http": 202,
           "code": null,
+          "flagged": false,
           "sends": [
             {
               "ver": 1,
@@ -139,6 +150,7 @@
           "step": 2,
           "http": 202,
           "code": null,
+          "flagged": false,
           "sends": [
             {
               "ver": 1,
@@ -152,18 +164,16 @@
           ]
         }
       ],
-      "ledger": [
-        {
-          "action_id": "uk-1-k3f9q2abcd-80735ba0-0853-4d37-a90f-94526fbcf4d5",
+      "ledger": {
+        "uk-1-k3f9q2abcd-80735ba0-0853-4d37-a90f-94526fbcf4d5": {
           "state": "enqueued",
           "flags": []
         },
-        {
-          "action_id": "uk-1-m7wx4trs2e-2663b692-fa31-4a70-b883-c935075d5678",
+        "uk-1-m7wx4trs2e-2663b692-fa31-4a70-b883-c935075d5678": {
           "state": "enqueued",
           "flags": []
         }
-      ]
+      }
     },
     "vault": {
       "steps": [
@@ -215,12 +225,9 @@
           ]
         }
       ],
-      "entries": [
-        {
-          "vault_key": "uk-1-k3f9q2abcd-69a0f985-e923-4b8c-9313-a80162b06172",
-          "state": "active"
-        }
-      ],
+      "entries": {
+        "uk-1-k3f9q2abcd-69a0f985-e923-4b8c-9313-a80162b06172": "active"
+      },
       "pending": [],
       "flagged": []
     }

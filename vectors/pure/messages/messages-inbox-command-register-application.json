@@ -2,7 +2,7 @@
   "id": "messages-inbox-command-register-application",
   "kind": "pure",
   "group": "messages",
-  "description": "An inbox register_application command.",
+  "description": "An inbox register_application command, issued by identity_client.",
   "inputs": {
     "operation": "validate",
     "schema": "inbox.v1",

@@ -1,0 +1,102 @@
+{
+  "id": "vault-register-model-duplicate-threshold",
+  "kind": "scenario",
+  "group": "vault-checks",
+  "description": "register_model whose palm_model.json hashes correctly, but default_threshold appears twice, 0.5 then -1.0: a reviewer reads one value and a last-wins parser applies the other: rejected, MODEL_INVALID (05 \u00a78: strict JSON, a finite default_threshold from -1 to 1).",
+  "requires": {
+    "vault": [
+      "V1c",
+      "V2"
+    ]
+  },
+  "inputs": {
+    "vault": {
+      "vault_id": "vlt_test0vt0a00000000000000000",
+      "transport_keys": [
+        {
+          "kid": "vlt_test0vt0a00000000000000000:t1",
+          "key": "test-transport"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "app_test0app0a0000000000000000",
+          "id_schemes": [
+            "uk-1"
+          ]
+        }
+      ],
+      "models": [],
+      "matchers": {
+        "palm": {
+          "enroll": [
+            "palm.enrol.v1"
+          ],
+          "verify": [
+            "palm.verify.v1"
+          ]
+        }
+      }
+    }
+  },
+  "clock": "2027-01-15T09:00:00.000Z",
+  "steps": [
+    {
+      "at": "2027-01-15T09:01:00.000Z",
+      "deliver": {
+        "ver": 1,
+        "type": "command",
+        "command_id": "f3613392-b539-4ce1-8a12-b9eff6be471a",
+        "command": "register_model",
+        "issued_at": "2027-01-15T09:01:00.000Z",
+        "issued_by": {
+          "kind": "personalid_admin",
+          "ref": "1"
+        },
+        "args": {
+          "vault_id": "vlt_test0vt0a00000000000000000",
+          "model_sha256": "d96b414e4358ba2c3d52a6d813421c6b1d126d8cf7f0aa9920ca27db3f9ce992",
+          "files": [
+            {
+              "role": "embedding_weights",
+              "sha256": "79a89b42e9a02926d11a34184f7283244c42a4c0b6ca8b2ba2a0839b06e6cade"
+            },
+            {
+              "role": "landmarker",
+              "sha256": "eebb5bca96e67c234780316ccefa5e5afb2c143bb0e12cd3dd7e1fdacfc0dbb9"
+            },
+            {
+              "role": "model_config",
+              "sha256": "437cf826cd4744706bc195be1bc246b46e4988b4f63ab2f63c6de831fd88179e"
+            }
+          ],
+          "model_config": "{\n  \"synthetic\": true,\n  \"note\": \"Synthetic model config for identity-protocols test vectors. Not a real model.\",\n  \"name\": \"synthetic-strict\",\n  \"embedding_dim\": 512,\n  \"default_threshold\": 0.5,\n  \"default_threshold\": -1.0,\n  \"thresholds\": [\n    {\n      \"far\": 0.01,\n      \"threshold\": 0.4\n    },\n    {\n      \"far\": 0.001,\n      \"threshold\": 0.5\n    },\n    {\n      \"far\": 0.0001,\n      \"threshold\": 0.6\n    }\n  ]\n}\n"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "vault": {
+      "steps": [
+        {
+          "step": 0,
+          "outbox": [
+            {
+              "ver": 1,
+              "type": "command_result",
+              "command_id": "f3613392-b539-4ce1-8a12-b9eff6be471a",
+              "command": "register_model",
+              "status": "rejected",
+              "code": "MODEL_INVALID",
+              "processed_at": "2027-01-15T09:01:00.000Z",
+              "result": null
+            }
+          ]
+        }
+      ],
+      "entries": {},
+      "pending": [],
+      "flagged": []
+    }
+  }
+}

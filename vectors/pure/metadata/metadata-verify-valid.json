@@ -2,11 +2,11 @@
   "id": "metadata-verify-valid",
   "kind": "pure",
   "group": "metadata",
-  "description": "A valid metadata-verify v1 document, with its meta_sha256.",
+  "description": "A valid metadata-verify v1 document in canonical text, with its meta_sha256.",
   "inputs": {
     "operation": "check_metadata",
     "type": "verify",
-    "metadata": "{\"ver\":1,\"commcare_version\":\"2.66.0\",\"identity_app_version\":\"0.1.0-test\",\"device\":{\"manufacturer\":\"SyntheticCo\",\"model\":\"Test Device 1\",\"sdk_int\":30,\"abi\":\"arm64-v8a\"},\"model_sha256\":\"d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b\",\"strategy\":\"palm.verify.v1\",\"hands\":[\"left\"],\"captures\":[{\"hand\":\"left\",\"attempts\":1,\"capture_ms\":2100,\"engaged_ms\":1600,\"torch\":false,\"outline_rotation\":null,\"outline_scale\":null,\"handedness\":\"Left\",\"handedness_score\":0.97},{\"hand\":\"left\",\"attempts\":2,\"capture_ms\":2273,\"engaged_ms\":1697,\"torch\":false,\"outline_rotation\":null,\"outline_scale\":null,\"handedness\":\"Left\",\"handedness_score\":0.96}]}",
+    "metadata": "eyJ2ZXIiOjEsImNvbW1jYXJlX3ZlcnNpb24iOiIyLjY2LjAiLCJpZGVudGl0eV9hcHBfdmVyc2lvbiI6IjAuMS4wLXRlc3QiLCJkZXZpY2UiOnsibWFudWZhY3R1cmVyIjoiU3ludGhldGljQ28iLCJtb2RlbCI6IlRlc3QgRGV2aWNlIDEiLCJzZGtfaW50IjozMCwiYWJpIjoiYXJtNjQtdjhhIn0sIm1vZGVsX3NoYTI1NiI6ImQwZDNjMGVmMDZiYTg1OTVkZDk2MzNjNTRmYjc4NjY2ZjE4YzEyOWFjMmFlZjQ0MTlmM2MxZjQzOGFiZWVhMWIiLCJzdHJhdGVneSI6InBhbG0udmVyaWZ5LnYxIiwiaGFuZHMiOlsibGVmdCJdLCJjYXB0dXJlcyI6W3siaGFuZCI6ImxlZnQiLCJhdHRlbXB0cyI6MSwiY2FwdHVyZV9tcyI6MjEwMCwiZW5nYWdlZF9tcyI6MTYwMCwidG9yY2giOmZhbHNlLCJvdXRsaW5lX3JvdGF0aW9uIjpudWxsLCJvdXRsaW5lX3NjYWxlIjpudWxsLCJoYW5kZWRuZXNzIjoiTGVmdCIsImhhbmRlZG5lc3Nfc2NvcmUiOjAuOTd9LHsiaGFuZCI6ImxlZnQiLCJhdHRlbXB0cyI6MiwiY2FwdHVyZV9tcyI6MjI3MywiZW5nYWdlZF9tcyI6MTY5NywidG9yY2giOmZhbHNlLCJvdXRsaW5lX3JvdGF0aW9uIjpudWxsLCJvdXRsaW5lX3NjYWxlIjpudWxsLCJoYW5kZWRuZXNzIjoiTGVmdCIsImhhbmRlZG5lc3Nfc2NvcmUiOjAuOTZ9XX0",
     "header": {
       "meta_sha256": "19f486ba8c3c00779abe10d844d9602cb8d3cf43d210e667c7920e8d8c5185c3",
       "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b"

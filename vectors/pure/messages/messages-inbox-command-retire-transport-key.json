@@ -2,7 +2,7 @@
   "id": "messages-inbox-command-retire-transport-key",
   "kind": "pure",
   "group": "messages",
-  "description": "An inbox retire_transport_key command.",
+  "description": "An inbox retire_transport_key command, issued by personalid_admin.",
   "inputs": {
     "operation": "validate",
     "schema": "inbox.v1",

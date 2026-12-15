@@ -3,6 +3,12 @@
   "kind": "scenario",
   "group": "out-of-order",
   "description": "An admin delete_entry for a key with no entry pre-tombstones it (pre_tombstoned: true). An admin pre-tombstone has no case, so the late enrolment is discarded as ENTRY_WITHDRAWN without a case check (D47 item 6).",
+  "requires": {
+    "vault": [
+      "V1c",
+      "V1d"
+    ]
+  },
   "inputs": {
     "vault": {
       "vault_id": "vlt_test0vt0a00000000000000000",
@@ -24,6 +30,7 @@
         {
           "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
           "default_threshold": 0.5,
+          "embedding_dim": 512,
           "model_config": "{\n  \"synthetic\": true,\n  \"note\": \"Synthetic model config for identity-protocols test vectors. Not a real model.\",\n  \"name\": \"synthetic-test-1\",\n  \"embedding_dim\": 512,\n  \"default_threshold\": 0.5,\n  \"thresholds\": [\n    {\n      \"far\": 0.01,\n      \"threshold\": 0.4\n    },\n    {\n      \"far\": 0.001,\n      \"threshold\": 0.5\n    },\n    {\n      \"far\": 0.0001,\n      \"threshold\": 0.6\n    }\n  ]\n}\n"
         }
       ],
@@ -115,12 +122,9 @@
           ]
         }
       ],
-      "entries": [
-        {
-          "vault_key": "uk-1-k3f9q2abcd-1c2e4467-8270-4c15-adb4-ff99a0b63fde",
-          "state": "pre_tombstoned"
-        }
-      ],
+      "entries": {
+        "uk-1-k3f9q2abcd-1c2e4467-8270-4c15-adb4-ff99a0b63fde": "pre_tombstoned"
+      },
       "pending": [],
       "flagged": []
     }

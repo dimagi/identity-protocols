@@ -2,7 +2,13 @@
   "id": "loop-slug-reused-across-roles",
   "kind": "scenario",
   "group": "validation-loop",
-  "description": "worker-a enrols, reserving both its action ID's slug and its vault key's. A verify whose action_id reuses the vault key's slug is an ID_COLLISION (D32): refused and flagged, and the earlier enrol carries on with the ID_COLLISION flag.",
+  "description": "worker-a enrols, reserving both its action ID's slug and its vault key's. A verify whose action_id reuses the vault key's slug (here, the vault key's very string) is an ID_COLLISION (D32): refused and flagged, and the earlier enrol carries on with the ID_COLLISION flag.",
+  "requires": {
+    "personalid": [
+      "P2a",
+      "P2b"
+    ]
+  },
   "inputs": {
     "applications": [
       {
@@ -61,6 +67,7 @@
           "step": 0,
           "http": 202,
           "code": null,
+          "flagged": false,
           "sends": [
             {
               "ver": 1,
@@ -99,15 +106,14 @@
           ]
         }
       ],
-      "ledger": [
-        {
-          "action_id": "uk-1-k3f9q2abcd-e2432cc3-80b6-444f-8263-3579e07d1011",
+      "ledger": {
+        "uk-1-k3f9q2abcd-e2432cc3-80b6-444f-8263-3579e07d1011": {
           "state": "enqueued",
           "flags": [
             "ID_COLLISION"
           ]
         }
-      ]
+      }
     }
   }
 }

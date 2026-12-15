@@ -2,7 +2,7 @@
   "id": "messages-inbox-command-delete-entry",
   "kind": "pure",
   "group": "messages",
-  "description": "An inbox delete_entry command.",
+  "description": "An inbox delete_entry command, issued by personalid_admin.",
   "inputs": {
     "operation": "validate",
     "schema": "inbox.v1",

@@ -3,6 +3,12 @@
   "kind": "scenario",
   "group": "out-of-order",
   "description": "No model is registered. An enrolment is stored anyway; a verify naming the unregistered model waits. When register_model arrives, the vault checks it, answers with the default threshold it read, and scores the verify with that threshold (D50 A5).",
+  "requires": {
+    "vault": [
+      "V1c",
+      "V2"
+    ]
+  },
   "inputs": {
     "vault": {
       "vault_id": "vlt_test0vt0a00000000000000000",
@@ -170,12 +176,9 @@
           ]
         }
       ],
-      "entries": [
-        {
-          "vault_key": "uk-1-k3f9q2abcd-aa53856c-532c-4eb4-97a5-842d15564736",
-          "state": "active"
-        }
-      ],
+      "entries": {
+        "uk-1-k3f9q2abcd-aa53856c-532c-4eb4-97a5-842d15564736": "active"
+      },
       "pending": [],
       "flagged": []
     }

@@ -1,0 +1,19 @@
+{
+  "id": "records-verify-dimension-not-the-models",
+  "kind": "pure",
+  "group": "records",
+  "description": "A consistent verify of 256-value samples, under a model registered with 512.",
+  "inputs": {
+    "operation": "check_record",
+    "type": "verify",
+    "record": "{\"ver\":1,\"modality\":\"palm\",\"strategy\":\"palm.verify.v1\",\"model\":{\"model_sha256\":\"d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b\",\"embedding_dim\":256,\"encoding\":\"f32le\"},\"samples\":[{\"hand\":\"left\",\"vector\":\"2ACFPbMIpD0mqTI8TpBVPFIdg72GsHm9XbpUPbp3-bwyK7o8hiZbvABSgT2hVpQ8FeqkvJH4eL3faWw9rYdCPZpDG705Woy9xmLYvVKxej0L2oA9eSKLvTd-kb2SaMS9ZJBKPCFWqrzDvnm9G6C5vVAAHj0qwAE95cWIva5fuzy6cUm9DzVZvVoXp71LH0i9h5_rvB7aljxN1EI9oaQhPcMpF73dxMo9LJwpPYGNpL3-xLU9vLDHPVdDXL0xbpU9fVOGvOvsar19CLY9548xPfpwmz1BJC49KV24PV9PzL2fJ0o9gWOJPH88Oj3NLKc9AoCvvKWXwb0D2tk9SBW4vNdDlb3gG8K9rAGbPRVKzjyiVy06KhWTPdLmKj01uBM960livVUJtbyPsIu81K2APW7IDb2nNJ29VyN-PDQGi70bITC9T-PCPR9Gzr3Pfo49ktylvdJrqD05Y7C8uyGFvNHUJT1DGqG9f8LJvHtdlbxENOC8OM0XvRfPgb0lkNI7s7-1PXRELr3DHpE8H9uJPa-mhL26pMG9bhCnPQHcTz2iAL89Yq4MvSJqBr00rqi9tcECvVeCNL0Ez0I8-mBpPV6M0b1YTZm9_k_gvKhudTw2Au08zKRqvR0NV737pZm9RANZvSD0lDu_6o48Z9KwPaDjXL2ZX0E9BphjPQB3fL3zATY9MCnOPTCCRz1Sk8I9wC-4PdYf7jwmsn89Dl4YvJ-kmj3Oo6i9dh7aubq2az3JVqy9wymePVN1uj2005m9h2SUve5bwD1iQr49AvfSvVTJbTwyYgO9QuNyvepsnz1TLao92shWPdQR9DywtDs9MbLAvXreoD19bJq9hO-mPNGrebxOddO9yNfVve65Tb1c8fg8B-LZvWN1ST1a1049L-laPfieszwO52i9S4GfvYP4xL03M3q98WMoPLkePLvjbY29wNhru3b2gLtscZI97TWdPW5nuzzlAWg9hsLUPaYMmj0NDdy7Fs6nPQcA0j3-Wli9Lx1lvUTC1L3aNkW8rsfNvRyYFD2RaZy9hI4BPXBevjy5WNK9s5YWPSUgtb2tyZO97W-EPSyftD0zusy9SS2bvUYE0zyGOV08sqSfvUC-nr0Isco9BrR4PT4r4rznkYy9nVjOPeVtSrwwM9E90X8mvB4L0L0nfuC8wxw7vXujXj0oXMM8y8SQvTQenb3pC3u8NThjPfv1j73lJrc9-I_OPRxQnr1UgGq70ZeXvI-Nuz2zyKI8J0CvvcfqjbzPZqU9YcnRPMHCg73Dj4g91l98PQC0Er1Fm6c94WYjPZt1abvaSA69x8_nPK2mAj05L8q6uIrMvBtrmL0ztCg9n4jsvNIYu70S8zw9isflug\"},{\"hand\":\"left\",\"vector\":\"ve10vSv3Hb3T7LQ9no4jvP_eMj1awtM9nQnUPA1Z0r16h8o8JIjWvR6e1Dv-03S9i77NPUnxqD3epNC9OkJOPagaRrz3t3y9MPGYvZvn7rxYD5a9X9DQvVHEm7wAn829U2KCPW_1Zr2pXq88N-ObvW6cx73crTa94_dWPYooczzaPdi8qkCPvbkP1z1gyzA74UGpvWjrZD1xFM89gb0-vXToQ70VJ7q9uQwcPMV9-bykxHq9HWZCvSdZ8Dv91s89_Oh4PVYepbqJ7Ba7q3DWPdMJ1jx1aQg929GtPdCyzr1lc8889RvNvFHOmr2fm1m80iybPR6R5rwdTMK91ObXvXLSBr0QiZU9aIKgPfPLzry6gAO8y-dTu0g-xTwXqsW9Eui-PaHsYD2sPcO94KQkvc_jBD3expC9AOzQPV6aP7wHQNS8dBGAPQvMRrx6sfW8-ACvvZ-axTzHBs08UvnZvTELbz0kzKM94zOUPL4hC72BpWy9RyfYPC9-IT1lRsG96xqoveBSLj3GnxW9JUKFPUWErT2qhUg7RlXIvRlN0jyLep69X5uiPNo1Rr3Smaq9kvTWPLflLj1gN5S8ZKTCvYo5N7xPo6c9dujJPfDGM72FndK9mt_QvXxdQb11Cli9I9CDvUcyiTznw-88HBF7PdMMYb1M7MK7KBZ0PSwb0z2kQtI99n7EvcpT073_hpi9LjatvUZhNz14ili72GOQuvaKAD1uu2C8jTlIPQO2Cb0_N7i9LaDgPPt_lz0Ux-s7r516vdnPK73j-NO9L7RtvUr9XT2UPP685pO4Pb4_bjw0JI09VZcCvYGuP71k1Aw9g7pPPQGK27xYeK09m6CqPYosT71qKbi9WwYuvbvPpjxvbtk9bKGOvcq0Jb1lopK9trhWvYZZl72YwpC8VICmvfUoejyUgw89BwTIPbBHH70jIsW9Sg7VvVilmr0fvr29Y9rGPcNKlj3bxLy92-aPvXbhFr3LKEm9D-66vDOBbb0z2h08qykgvXPbjzz-s7w8df-CPD93oL37EbI9FWOyvb2Vk71W9zm9jiNkvZa4_jsIhTk855kavUyflzxn9JU9zG3YvDlaljyUrai9K8KUvKNRrj2MhZa90wSPvNS9yD3V5j48e0JTPPstmj06W9U9Mp-sOoLhjrxvlfc8_Ll9PM-Amjr61xi6HoXNPWoCAj0hMO67occ4vbSTxj0pNoi9iKh5u9btgz0sZNW79W01PVLfBr1Ol8W9FCE7PfInMD2SdY692lmsPZYCUb3l-iw9eWELOnBK2TzdL246T8_RvWiqUb1GSyS9HrUaPcjFuD37A1A918SXPRNGu70T4cu9gkK0PbXDnbxuTUO8dSuaPQ\"}]}",
+    "header_model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+    "registered_embedding_dim": 512
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "RECORD_INVALID"
+    }
+  }
+}

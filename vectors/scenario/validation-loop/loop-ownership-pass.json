@@ -3,6 +3,12 @@
   "kind": "scenario",
   "group": "validation-loop",
   "description": "worker-a enrols with action_id and vault_key embedding its own uaid: accepted, ledger row enqueued, the action sent to the inbox.",
+  "requires": {
+    "personalid": [
+      "P2a",
+      "P2b"
+    ]
+  },
   "inputs": {
     "applications": [
       {
@@ -51,6 +57,7 @@
           "step": 0,
           "http": 202,
           "code": null,
+          "flagged": false,
           "sends": [
             {
               "ver": 1,
@@ -64,13 +71,12 @@
           ]
         }
       ],
-      "ledger": [
-        {
-          "action_id": "uk-1-k3f9q2abcd-deabe3ea-6ad5-456a-bae9-177567c9e1a6",
+      "ledger": {
+        "uk-1-k3f9q2abcd-deabe3ea-6ad5-456a-bae9-177567c9e1a6": {
           "state": "enqueued",
           "flags": []
         }
-      ]
+      }
     }
   }
 }

@@ -3,6 +3,12 @@
   "kind": "scenario",
   "group": "vault-checks",
   "description": "register_model whose palm_model.json text doesn't hash to its model_config role (the default threshold was edited in transit): rejected, MODEL_INVALID. PersonalID can't supply a false default.",
+  "requires": {
+    "vault": [
+      "V1c",
+      "V2"
+    ]
+  },
   "inputs": {
     "vault": {
       "vault_id": "vlt_test0vt0a00000000000000000",
@@ -88,7 +94,7 @@
           ]
         }
       ],
-      "entries": [],
+      "entries": {},
       "pending": [],
       "flagged": []
     }

@@ -3,6 +3,12 @@
   "kind": "scenario",
   "group": "validation-loop",
   "description": "worker-b enrols with its own action_id but a vault key embedding worker-a's uaid. On enrol the vault key is being created, so it gets the ownership check: ID_NOT_OWNED, flagged.",
+  "requires": {
+    "personalid": [
+      "P2a",
+      "P2b"
+    ]
+  },
   "inputs": {
     "applications": [
       {
@@ -72,7 +78,7 @@
           ]
         }
       ],
-      "ledger": []
+      "ledger": {}
     }
   }
 }

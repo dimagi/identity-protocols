@@ -1,0 +1,20 @@
+{
+  "id": "metadata-number-24-characters",
+  "kind": "pure",
+  "group": "metadata",
+  "description": "A handedness_score written with 24 characters: at the limit, so valid.",
+  "inputs": {
+    "operation": "check_metadata",
+    "type": "enroll",
+    "metadata": "eyJ2ZXIiOjEsImNvbW1jYXJlX3ZlcnNpb24iOiIyLjY2LjAiLCJpZGVudGl0eV9hcHBfdmVyc2lvbiI6IjAuMS4wLXRlc3QiLCJkZXZpY2UiOnsibWFudWZhY3R1cmVyIjoiU3ludGhldGljQ28iLCJtb2RlbCI6IlRlc3QgRGV2aWNlIDEiLCJzZGtfaW50IjozMCwiYWJpIjoiYXJtNjQtdjhhIn0sIm1vZGVsX3NoYTI1NiI6ImQwZDNjMGVmMDZiYTg1OTVkZDk2MzNjNTRmYjc4NjY2ZjE4YzEyOWFjMmFlZjQ0MTlmM2MxZjQzOGFiZWVhMWIiLCJzdHJhdGVneSI6InBhbG0uZW5yb2wudjEiLCJoYW5kcyI6WyJsZWZ0Il0sImNhcHR1cmVzIjpbeyJoYW5kIjoibGVmdCIsImF0dGVtcHRzIjoxLCJjYXB0dXJlX21zIjoyMTAwLCJlbmdhZ2VkX21zIjoxNjAwLCJ0b3JjaCI6ZmFsc2UsIm91dGxpbmVfcm90YXRpb24iOjAsIm91dGxpbmVfc2NhbGUiOjEuMCwiaGFuZGVkbmVzcyI6IkxlZnQiLCJoYW5kZWRuZXNzX3Njb3JlIjowLjk3MDAwMDAwMDAwMDAwMDAwMDAwMDB9LHsiaGFuZCI6ImxlZnQiLCJhdHRlbXB0cyI6MiwiY2FwdHVyZV9tcyI6MjI3MywiZW5nYWdlZF9tcyI6MTY5NywidG9yY2giOmZhbHNlLCJvdXRsaW5lX3JvdGF0aW9uIjo5MCwib3V0bGluZV9zY2FsZSI6MS4wLCJoYW5kZWRuZXNzIjoiTGVmdCIsImhhbmRlZG5lc3Nfc2NvcmUiOjAuOTZ9LHsiaGFuZCI6ImxlZnQiLCJhdHRlbXB0cyI6MywiY2FwdHVyZV9tcyI6MjQ0NiwiZW5nYWdlZF9tcyI6MTc5NCwidG9yY2giOmZhbHNlLCJvdXRsaW5lX3JvdGF0aW9uIjoxODAsIm91dGxpbmVfc2NhbGUiOjEuMCwiaGFuZGVkbmVzcyI6IkxlZnQiLCJoYW5kZWRuZXNzX3Njb3JlIjowLjk1fSx7ImhhbmQiOiJsZWZ0IiwiYXR0ZW1wdHMiOjEsImNhcHR1cmVfbXMiOjI2MTksImVuZ2FnZWRfbXMiOjE4OTEsInRvcmNoIjpmYWxzZSwib3V0bGluZV9yb3RhdGlvbiI6MjcwLCJvdXRsaW5lX3NjYWxlIjoxLjAsImhhbmRlZG5lc3MiOiJMZWZ0IiwiaGFuZGVkbmVzc19zY29yZSI6MC45NH0seyJoYW5kIjoibGVmdCIsImF0dGVtcHRzIjoyLCJjYXB0dXJlX21zIjoyNzkyLCJlbmdhZ2VkX21zIjoxOTg4LCJ0b3JjaCI6ZmFsc2UsIm91dGxpbmVfcm90YXRpb24iOjAsIm91dGxpbmVfc2NhbGUiOjAuNzUsImhhbmRlZG5lc3MiOiJMZWZ0IiwiaGFuZGVkbmVzc19zY29yZSI6MC45M31dLCJzZWxmX2NvbnNpc3RlbmN5IjowLjgxfQ",
+    "header": {
+      "meta_sha256": "015b123b7db8908a15fa23af0157929d7d3b14efdc1cbffb65543394bd1ee3d0",
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

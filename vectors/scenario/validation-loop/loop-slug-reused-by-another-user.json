@@ -3,6 +3,12 @@
   "kind": "scenario",
   "group": "validation-loop",
   "description": "worker-b enrols with an action_id whose UUID is worker-a's earlier action's, under its own uaid. Slugs are unique across users: ID_COLLISION, both flagged.",
+  "requires": {
+    "personalid": [
+      "P2a",
+      "P2b"
+    ]
+  },
   "inputs": {
     "applications": [
       {
@@ -61,6 +67,7 @@
           "step": 0,
           "http": 202,
           "code": null,
+          "flagged": false,
           "sends": [
             {
               "ver": 1,
@@ -99,15 +106,14 @@
           ]
         }
       ],
-      "ledger": [
-        {
-          "action_id": "uk-1-k3f9q2abcd-f89728ca-0372-4caf-846e-3f873d4012ac",
+      "ledger": {
+        "uk-1-k3f9q2abcd-f89728ca-0372-4caf-846e-3f873d4012ac": {
           "state": "enqueued",
           "flags": [
             "ID_COLLISION"
           ]
         }
-      ]
+      }
     }
   }
 }

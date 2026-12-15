@@ -3,6 +3,12 @@
   "kind": "scenario",
   "group": "validation-loop",
   "description": "The same envelope submitted twice by the same member: a replay of an enqueued row is DUPLICATE (HTTP 200), with the original received_at, and nothing is re-sent.",
+  "requires": {
+    "personalid": [
+      "P2a",
+      "P2b"
+    ]
+  },
   "inputs": {
     "applications": [
       {
@@ -61,6 +67,7 @@
           "step": 0,
           "http": 202,
           "code": null,
+          "flagged": false,
           "sends": [
             {
               "ver": 1,
@@ -77,16 +84,16 @@
           "step": 1,
           "http": 200,
           "code": "DUPLICATE",
+          "flagged": false,
           "sends": []
         }
       ],
-      "ledger": [
-        {
-          "action_id": "uk-1-k3f9q2abcd-26a65231-5dc3-436e-a436-184f86b85d60",
+      "ledger": {
+        "uk-1-k3f9q2abcd-26a65231-5dc3-436e-a436-184f86b85d60": {
           "state": "enqueued",
           "flags": []
         }
-      ]
+      }
     }
   }
 }

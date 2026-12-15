@@ -3,6 +3,12 @@
   "kind": "scenario",
   "group": "validation-loop",
   "description": "The inbox send fails: VAULT_UNAVAILABLE (503), the row stays received. The phone's replay is re-sent with the original received_at and answered as new (202); the row becomes enqueued. A replay of a received row is never DUPLICATE (05 \u00a71.3).",
+  "requires": {
+    "personalid": [
+      "P2a",
+      "P2b"
+    ]
+  },
   "inputs": {
     "applications": [
       {
@@ -62,12 +68,14 @@
           "step": 0,
           "http": 503,
           "code": "VAULT_UNAVAILABLE",
+          "flagged": false,
           "sends": []
         },
         {
           "step": 1,
           "http": 202,
           "code": null,
+          "flagged": false,
           "sends": [
             {
               "ver": 1,
@@ -81,13 +89,12 @@
           ]
         }
       ],
-      "ledger": [
-        {
-          "action_id": "uk-1-k3f9q2abcd-d7d391a9-43c7-478c-927a-e8cd5e2edf7a",
+      "ledger": {
+        "uk-1-k3f9q2abcd-d7d391a9-43c7-478c-927a-e8cd5e2edf7a": {
           "state": "enqueued",
           "flags": []
         }
-      ]
+      }
     }
   }
 }

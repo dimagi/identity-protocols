@@ -1,0 +1,21 @@
+{
+  "id": "metadata-reordered",
+  "kind": "pure",
+  "group": "metadata",
+  "description": "enroll-valid's content with its keys in another order: canonical text, but different bytes, so it doesn't hash to the header's meta_sha256.",
+  "inputs": {
+    "operation": "check_metadata",
+    "type": "enroll",
+    "metadata": "eyJzZWxmX2NvbnNpc3RlbmN5IjowLjgxLCJjYXB0dXJlcyI6W3siaGFuZCI6ImxlZnQiLCJhdHRlbXB0cyI6MSwiY2FwdHVyZV9tcyI6MjEwMCwiZW5nYWdlZF9tcyI6MTYwMCwidG9yY2giOmZhbHNlLCJvdXRsaW5lX3JvdGF0aW9uIjowLCJvdXRsaW5lX3NjYWxlIjoxLjAsImhhbmRlZG5lc3MiOiJMZWZ0IiwiaGFuZGVkbmVzc19zY29yZSI6MC45N30seyJoYW5kIjoibGVmdCIsImF0dGVtcHRzIjoyLCJjYXB0dXJlX21zIjoyMjczLCJlbmdhZ2VkX21zIjoxNjk3LCJ0b3JjaCI6ZmFsc2UsIm91dGxpbmVfcm90YXRpb24iOjkwLCJvdXRsaW5lX3NjYWxlIjoxLjAsImhhbmRlZG5lc3MiOiJMZWZ0IiwiaGFuZGVkbmVzc19zY29yZSI6MC45Nn0seyJoYW5kIjoibGVmdCIsImF0dGVtcHRzIjozLCJjYXB0dXJlX21zIjoyNDQ2LCJlbmdhZ2VkX21zIjoxNzk0LCJ0b3JjaCI6ZmFsc2UsIm91dGxpbmVfcm90YXRpb24iOjE4MCwib3V0bGluZV9zY2FsZSI6MS4wLCJoYW5kZWRuZXNzIjoiTGVmdCIsImhhbmRlZG5lc3Nfc2NvcmUiOjAuOTV9LHsiaGFuZCI6ImxlZnQiLCJhdHRlbXB0cyI6MSwiY2FwdHVyZV9tcyI6MjYxOSwiZW5nYWdlZF9tcyI6MTg5MSwidG9yY2giOmZhbHNlLCJvdXRsaW5lX3JvdGF0aW9uIjoyNzAsIm91dGxpbmVfc2NhbGUiOjEuMCwiaGFuZGVkbmVzcyI6IkxlZnQiLCJoYW5kZWRuZXNzX3Njb3JlIjowLjk0fSx7ImhhbmQiOiJsZWZ0IiwiYXR0ZW1wdHMiOjIsImNhcHR1cmVfbXMiOjI3OTIsImVuZ2FnZWRfbXMiOjE5ODgsInRvcmNoIjpmYWxzZSwib3V0bGluZV9yb3RhdGlvbiI6MCwib3V0bGluZV9zY2FsZSI6MC43NSwiaGFuZGVkbmVzcyI6IkxlZnQiLCJoYW5kZWRuZXNzX3Njb3JlIjowLjkzfV0sImhhbmRzIjpbImxlZnQiXSwic3RyYXRlZ3kiOiJwYWxtLmVucm9sLnYxIiwibW9kZWxfc2hhMjU2IjoiZDBkM2MwZWYwNmJhODU5NWRkOTYzM2M1NGZiNzg2NjZmMThjMTI5YWMyYWVmNDQxOWYzYzFmNDM4YWJlZWExYiIsImRldmljZSI6eyJtYW51ZmFjdHVyZXIiOiJTeW50aGV0aWNDbyIsIm1vZGVsIjoiVGVzdCBEZXZpY2UgMSIsInNka19pbnQiOjMwLCJhYmkiOiJhcm02NC12OGEifSwiaWRlbnRpdHlfYXBwX3ZlcnNpb24iOiIwLjEuMC10ZXN0IiwiY29tbWNhcmVfdmVyc2lvbiI6IjIuNjYuMCIsInZlciI6MX0",
+    "header": {
+      "meta_sha256": "78a84f317eeb4cf793c6c769c64b5b3cbfa7624db794673c89ddb33743c73a3d",
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "META_MISMATCH"
+    }
+  }
+}

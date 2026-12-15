@@ -2,7 +2,7 @@
   "id": "messages-inbox-command-register-model",
   "kind": "pure",
   "group": "messages",
-  "description": "An inbox register_model command.",
+  "description": "An inbox register_model command, issued by personalid_admin.",
   "inputs": {
     "operation": "validate",
     "schema": "inbox.v1",

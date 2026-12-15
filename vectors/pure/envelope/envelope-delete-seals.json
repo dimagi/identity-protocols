@@ -2,7 +2,7 @@
   "id": "envelope-delete-seals",
   "kind": "pure",
   "group": "envelope",
-  "description": "Given the protected header, plaintext, CEK, IV and frozen encrypted key, sealing is deterministic. Reproduces envelope-delete-opens's envelope.",
+  "description": "Given the protected header, plaintext, CEK, IV and frozen encrypted key, sealing is deterministic. Reproduces envelope-delete-opens's envelope. This pins AES-GCM and the compact form only: each library's production seal, with a random CEK and IV, is covered by opening its output.",
   "inputs": {
     "operation": "seal",
     "protected": "eyJhbGciOiJSU0EtT0FFUC0yNTYiLCJlbmMiOiJBMjU2R0NNIiwia2lkIjoidmx0X3Rlc3QwdnQwYTAwMDAwMDAwMDAwMDAwMDAwOnQxIiwidHlwIjoiaWRlbnRpdHktYWN0aW9uIiwiY3R5IjoiYXBwbGljYXRpb24vanNvbiIsInZlciI6MSwidHlwZSI6ImRlbGV0ZSIsImFjdGlvbl9pZCI6InVrLTEtazNmOXEyYWJjZC0xOTM2NzhiMC1kNDExLTQyZTYtYWJmNi1kMDRiM2FhODVhOTAiLCJhcHBsaWNhdGlvbl9pZCI6ImFwcF90ZXN0MGFwcDBhMDAwMDAwMDAwMDAwMDAwMCIsInZhdWx0X2tleSI6InVrLTEtazNmOXEyYWJjZC0yMzgzNWFhMC04YzEyLTQ2MzktODI3My0yMjdhYTg3YmUwMjciLCJjb250ZXh0Ijp7ImZvcm1faW5zdGFuY2VfaWQiOiJiMjFlMGY3Yi05ZDAxLTRkZGItYTYxZS0wODMwNjM4MWYxYmUiLCJjYXNlX2lkIjoiZjk3MjBmNjMtZWY5Mi00NjYyLWI3ODUtYTc0NGQ3NTk3NDhlIiwiY3JlYXRlZF9hdCI6IjIwMjctMDEtMTVUMDg6NTU6MDAuMDAwWiJ9LCJhdHRhY2htZW50cyI6W119",

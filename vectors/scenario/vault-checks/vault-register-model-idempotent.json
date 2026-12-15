@@ -3,6 +3,12 @@
   "kind": "scenario",
   "group": "vault-checks",
   "description": "The same model registered twice, by two commands: idempotent per vault and model_sha256, so both are ok with the same result.",
+  "requires": {
+    "vault": [
+      "V1c",
+      "V2"
+    ]
+  },
   "inputs": {
     "vault": {
       "vault_id": "vlt_test0vt0a00000000000000000",
@@ -142,7 +148,7 @@
           ]
         }
       ],
-      "entries": [],
+      "entries": {},
       "pending": [],
       "flagged": []
     }

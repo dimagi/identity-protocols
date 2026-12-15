@@ -2,7 +2,7 @@
   "id": "messages-inbox-command-create-vault",
   "kind": "pure",
   "group": "messages",
-  "description": "An inbox create_vault command.",
+  "description": "An inbox create_vault command, issued by identity_client.",
   "inputs": {
     "operation": "validate",
     "schema": "inbox.v1",
