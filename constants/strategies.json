@@ -1,0 +1,9 @@
+{
+  "description": "Built-in capture strategy IDs, per modality and action (05 §3.1; D50, review B1.7). The identity app uses its built-in strategy when the Application names none; V1c's stub matcher accepts these. Proposals (P): C2a and C2b own the strings, and PR1a publishes them so the identity app, the vectors and the vault use the same values.",
+  "builtin": {
+    "palm": {
+      "enroll": "palm.enrol.v1",
+      "verify": "palm.verify.v1"
+    }
+  }
+}

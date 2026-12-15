@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/outbox.v1.schema.json",
+  "title": "Any outbox message (vault → PersonalID)",
+  "description": "Every outbox message carries the inbox's wrapper, {\"ver\": 1, \"type\": …} (07 §6.3; D50, review B1.2). This schema dispatches on type; an unknown type fails, and PersonalID leaves such a message undeleted for the DLQ (07 §6.4).",
+  "type": "object",
+  "properties": {
+    "ver": {"const": 1},
+    "type": {
+      "enum": ["action_result", "command_result", "transport_key_published", "entry_reinstated", "vault_removed"]
+    }
+  },
+  "required": ["ver", "type"],
+  "allOf": [
+    {
+      "if": {"properties": {"type": {"const": "action_result"}}, "required": ["type"]},
+      "then": {"$ref": "outbox-action-result.v1.schema.json"}
+    },
+    {
+      "if": {"properties": {"type": {"const": "command_result"}}, "required": ["type"]},
+      "then": {"$ref": "outbox-command-result.v1.schema.json"}
+    },
+    {
+      "if": {"properties": {"type": {"const": "transport_key_published"}}, "required": ["type"]},
+      "then": {"$ref": "outbox-transport-key-published.v1.schema.json"}
+    },
+    {
+      "if": {"properties": {"type": {"const": "entry_reinstated"}}, "required": ["type"]},
+      "then": {"$ref": "outbox-entry-reinstated.v1.schema.json"}
+    },
+    {
+      "if": {"properties": {"type": {"const": "vault_removed"}}, "required": ["type"]},
+      "then": {"$ref": "outbox-vault-removed.v1.schema.json"}
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/vector.schema.json",
+  "title": "Test vector file",
+  "description": "One test vector, in the single file shape of 05 §10 (D50, review B1.3). 'pure' vectors are functions of their inputs and name one party, 'library' (PR1b, PR1c). 'scenario' vectors need state (a ledger, a vault, a clock) and name 'personalid' (P2a), 'vault' (V1c) or both; each party checks only its own expectations. vectors/README.md defines each operation, step and expectation.",
+  "type": "object",
+  "properties": {
+    "id": {"$ref": "#/$defs/slug"},
+    "kind": {"enum": ["pure", "scenario"]},
+    "group": {"$ref": "#/$defs/slug"},
+    "description": {"type": "string", "minLength": 1},
+    "inputs": {"type": "object"},
+    "clock": {"$ref": "common.schema.json#/$defs/timestamp"},
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/step"}
+    },
+    "expect": {"type": "object"}
+  },
+  "required": ["id", "kind", "group", "description", "inputs", "expect"],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {"properties": {"kind": {"const": "pure"}}, "required": ["kind"]},
+      "then": {
+        "properties": {
+          "clock": false,
+          "steps": false,
+          "inputs": {
+            "properties": {"operation": {"$ref": "#/$defs/operation"}},
+            "required": ["operation"]
+          },
+          "expect": {
+            "properties": {"library": {"$ref": "#/$defs/library_expect"}},
+            "required": ["library"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"kind": {"const": "scenario"}}, "required": ["kind"]},
+      "then": {
+        "required": ["clock", "steps"],
+        "properties": {
+          "expect": {
+            "properties": {
+              "personalid": {"$ref": "#/$defs/personalid_expect"},
+              "vault": {"$ref": "#/$defs/vault_expect"}
+            },
+            "minProperties": 1,
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "slug": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 96},
+    "operation": {
+      "enum": [
+        "parse_id", "check_header", "open", "seal", "check_record", "check_metadata", "validate",
+        "model_sha256", "verify_bundle"
+      ]
+    },
+    "library_expect": {
+      "type": "object",
+      "properties": {
+        "ok": {"type": "boolean"},
+        "code": {"$ref": "common.schema.json#/$defs/code"}
+      },
+      "required": ["ok"]
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "at": {"$ref": "common.schema.json#/$defs/timestamp"},
+        "submit": {"$ref": "#/$defs/submit"},
+        "deliver": {"$ref": "inbox.v1.schema.json"},
+        "tick": {"type": "object", "maxProperties": 0}
+      },
+      "required": ["at"],
+      "additionalProperties": false,
+      "oneOf": [
+        {"required": ["submit"]},
+        {"required": ["deliver"]},
+        {"required": ["tick"]}
+      ]
+    },
+    "submit": {
+      "description": "A POST identity/actions/ by an authenticated member (PersonalID's party).",
+      "type": "object",
+      "properties": {
+        "user": {"type": "string", "minLength": 1},
+        "request": {
+          "description": "The request body of 07 §3.3: the compact envelope, and the metadata document's exact bytes as base64url (absent for a delete).",
+          "type": "object",
+          "properties": {
+            "envelope": {"type": "string"},
+            "metadata": {"$ref": "common.schema.json#/$defs/base64url"}
+          },
+          "required": ["envelope"],
+          "additionalProperties": false
+        },
+        "inbox_available": {
+          "description": "false: the inbox SendMessage fails during this step. Default true.",
+          "type": "boolean"
+        }
+      },
+      "required": ["user", "request"],
+      "additionalProperties": false
+    },
+    "personalid_expect": {
+      "type": "object",
+      "properties": {
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {"type": "integer", "minimum": 0},
+              "http": {"type": "integer"},
+              "code": {"oneOf": [{"$ref": "common.schema.json#/$defs/code"}, {"type": "null"}]},
+              "flagged": {"type": "boolean"},
+              "sends": {"type": "array", "items": {"type": "object"}}
+            },
+            "required": ["step", "http", "code", "sends"],
+            "additionalProperties": false
+          }
+        },
+        "ledger": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "action_id": {"type": "string"},
+              "state": {"enum": ["received", "enqueued", "processed", "rejected"]},
+              "flags": {"type": "array", "items": {"$ref": "common.schema.json#/$defs/code"}}
+            },
+            "required": ["action_id", "state", "flags"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["steps", "ledger"],
+      "additionalProperties": false
+    },
+    "vault_expect": {
+      "type": "object",
+      "properties": {
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step": {"type": "integer", "minimum": 0},
+              "outbox": {"type": "array", "items": {"type": "object"}},
+              "ordered": {"type": "boolean"}
+            },
+            "required": ["step", "outbox"],
+            "additionalProperties": false
+          }
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "vault_key": {"type": "string"},
+              "state": {"enum": ["active", "tombstoned", "pre_tombstoned"]}
+            },
+            "required": ["vault_key", "state"],
+            "additionalProperties": false
+          }
+        },
+        "pending": {"type": "array", "items": {"type": "string"}},
+        "flagged": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "action_id": {"type": "string"},
+              "code": {"$ref": "common.schema.json#/$defs/code"}
+            },
+            "required": ["action_id", "code"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["steps", "entries", "pending", "flagged"],
+      "additionalProperties": false
+    }
+  }
+}

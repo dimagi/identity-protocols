@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/outbox-action-result.v1.schema.json",
+  "title": "Outbox message: action_result",
+  "description": "Vault → PersonalID: one action's result (07 §6.3), 05 §6's object unchanged. No metadata (D30). PersonalID applies it once per action_id.",
+  "type": "object",
+  "properties": {
+    "ver": {"const": 1},
+    "type": {"const": "action_result"},
+    "action_id": {
+      "description": "Equal to result.action_id.",
+      "$ref": "common.schema.json#/$defs/composite_id"
+    },
+    "result": {"$ref": "result.v1.schema.json"}
+  },
+  "required": ["ver", "type", "action_id", "result"]
+}

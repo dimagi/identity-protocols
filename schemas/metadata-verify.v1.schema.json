@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/metadata-verify.v1.schema.json",
+  "title": "Metadata document for a verify, version 1 (metadata-verify v1)",
+  "description": "As metadata-enroll v1 (05 §4), for a verify: one or two hands, one capture per sample, and no self_consistency. PersonalID picks this schema when the header's type is 'verify' (D50, review B1.5).",
+  "type": "object",
+  "properties": {
+    "ver": {"const": 1},
+    "commcare_version": {"$ref": "common.schema.json#/$defs/printable_ascii_64"},
+    "identity_app_version": {"$ref": "common.schema.json#/$defs/printable_ascii_64"},
+    "device": {"$ref": "metadata-enroll.v1.schema.json#/$defs/device"},
+    "model_sha256": {
+      "description": "Informational copy; PersonalID checks it equals the header's (META_MISMATCH).",
+      "$ref": "common.schema.json#/$defs/sha256_hex"
+    },
+    "strategy": {
+      "description": "Informational copy of the record's strategy ID (05 §3).",
+      "$ref": "common.schema.json#/$defs/strategy_id"
+    },
+    "hands": {
+      "description": "One or two hands on verify.",
+      "type": "array",
+      "items": {"$ref": "common.schema.json#/$defs/hand"},
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "captures": {
+      "description": "One per sample, in the record's order.",
+      "type": "array",
+      "items": {"$ref": "metadata-enroll.v1.schema.json#/$defs/capture"},
+      "minItems": 1,
+      "maxItems": 32
+    }
+  },
+  "required": [
+    "ver", "commcare_version", "identity_app_version", "device", "model_sha256", "strategy", "hands",
+    "captures"
+  ],
+  "additionalProperties": false
+}

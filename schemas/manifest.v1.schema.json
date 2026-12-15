@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/manifest.v1.schema.json",
+  "title": "Model bundle manifest, version 1",
+  "description": "manifest.json of a model bundle (05 §8). The model's identity is model_sha256, the SHA-256 of one line '<role> <file sha256>\\n' per model role, sorted by role. Everything else here is operational, and editing it changes bundle_sha256 (the manifest's own hash) but not model_sha256. Readers ignore unknown fields. Beyond this schema a reader checks that file names are unique. Models are data: real bundles are uploaded, never committed (D50).",
+  "type": "object",
+  "properties": {
+    "ver": {"const": 1},
+    "bundle": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "maxLength": 64},
+        "version": {"type": "string", "minLength": 1, "maxLength": 64}
+      },
+      "required": ["name", "version"]
+    },
+    "model_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"},
+    "files": {
+      "description": "Each of the three model roles appears exactly once.",
+      "type": "array",
+      "minItems": 3,
+      "items": {"$ref": "#/$defs/file"},
+      "allOf": [
+        {"contains": {"properties": {"role": {"const": "embedding_weights"}}}, "minContains": 1, "maxContains": 1},
+        {"contains": {"properties": {"role": {"const": "landmarker"}}}, "minContains": 1, "maxContains": 1},
+        {"contains": {"properties": {"role": {"const": "model_config"}}}, "minContains": 1, "maxContains": 1}
+      ]
+    },
+    "requires": {
+      "description": "Every value is a minimum (05 §8).",
+      "type": "object",
+      "properties": {
+        "mediapipe": {
+          "description": "The identity app's bundled MediaPipe version is at least this; the identity app checks it.",
+          "$ref": "common.schema.json#/$defs/dotted_version"
+        },
+        "min_identity_app_version_code": {
+          "description": "The installed identity app's versionCode is at least this; CommCare checks it.",
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": ["mediapipe", "min_identity_app_version_code"]
+    },
+    "model": {"type": "object"},
+    "provenance": {"type": "object"}
+  },
+  "required": ["ver", "bundle", "model_sha256", "files", "requires"],
+  "$defs": {
+    "file": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "A plain file name, served as identity/resources/<resource_id>/<name> (07 §3.4).",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
+          "not": {"const": "manifest.json"}
+        },
+        "role": {
+          "description": "embedding_weights, landmarker and model_config are the model roles that model_sha256 covers.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,31}$"
+        },
+        "sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"},
+        "size": {"type": "integer", "minimum": 0}
+      },
+      "required": ["name", "role", "sha256", "size"]
+    }
+  }
+}

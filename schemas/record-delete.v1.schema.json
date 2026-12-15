@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/record-delete.v1.schema.json",
+  "title": "Sealed delete record, version 1",
+  "description": "The JWE plaintext of a delete action (05 §3.3). No biometric content; sealed so the header's context is integrity-bound. CommCare seals it with PR1c. Readers ignore unknown fields.",
+  "type": "object",
+  "properties": {
+    "ver": {"const": 1},
+    "reason": {"$ref": "common.schema.json#/$defs/delete_reason"},
+    "note": {
+      "description": "Optional. MUST NOT contain personal data.",
+      "type": "string",
+      "maxLength": 200
+    }
+  },
+  "required": ["ver", "reason"]
+}

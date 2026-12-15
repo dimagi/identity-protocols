@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/inbox-action.v1.schema.json",
+  "title": "Inbox message: action",
+  "description": "PersonalID → vault: one submitted action (07 §6.2). Carries the envelope, the submitter's uaid and PersonalID's received_at; never the metadata or a username. The vault checks action_id against the header and envelope_sha256 against the envelope, and dedups by action_id.",
+  "type": "object",
+  "properties": {
+    "ver": {"const": 1},
+    "type": {"const": "action"},
+    "action_id": {"$ref": "common.schema.json#/$defs/composite_id"},
+    "submitter_uaid": {"$ref": "common.schema.json#/$defs/uaid"},
+    "received_at": {
+      "description": "PersonalID's receipt time, set once at the first receipt; authoritative (02 §3.2).",
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "envelope_sha256": {
+      "description": "SHA-256 of the compact serialization's ASCII bytes.",
+      "$ref": "common.schema.json#/$defs/sha256_hex"
+    },
+    "envelope": {
+      "description": "The JWE compact serialization, unchanged. At most 192 KiB (05 §2). The vault parses it itself.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 196608
+    }
+  },
+  "required": ["ver", "type", "action_id", "submitter_uaid", "received_at", "envelope_sha256", "envelope"]
+}

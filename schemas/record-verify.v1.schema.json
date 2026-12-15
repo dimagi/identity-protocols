@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/record-verify.v1.schema.json",
+  "title": "Sealed verify record, version 1",
+  "description": "The JWE plaintext of a verify action (05 §3.2). Readers ignore unknown fields. The vault's further checks are those of the enrol record (record-enroll.v1), all RECORD_INVALID. Samples are discarded after scoring (R4a).",
+  "type": "object",
+  "properties": {
+    "ver": {"const": 1},
+    "modality": {"$ref": "common.schema.json#/$defs/modality"},
+    "strategy": {
+      "description": "The verification strategy the identity app used (05 §3.2).",
+      "$ref": "common.schema.json#/$defs/strategy_id"
+    },
+    "model": {"$ref": "record-enroll.v1.schema.json#/$defs/model"},
+    "samples": {
+      "description": "At least one; the verification strategy sets how many.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "hand": {
+            "description": "The hand the sample was captured as, identified and enforced by the identity app (D49).",
+            "$ref": "common.schema.json#/$defs/hand"
+          },
+          "vector": {
+            "allOf": [{"$ref": "common.schema.json#/$defs/base64url"}],
+            "minLength": 1
+          }
+        },
+        "required": ["hand", "vector"]
+      }
+    }
+  },
+  "required": ["ver", "modality", "strategy", "model", "samples"]
+}

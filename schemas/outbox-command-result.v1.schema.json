@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/outbox-command-result.v1.schema.json",
+  "title": "Outbox message: command_result",
+  "description": "Vault → PersonalID: the one result of a command (07 §6.2-§6.3). On 'ok', 'result' has the command's shape and 'code' is null. On 'rejected', 'code' is set (known codes: VAULT_UNKNOWN, APPLICATION_UNKNOWN, ARGS_INVALID, KEY_UNKNOWN, MODEL_INVALID) and 'result' is null. 'error' is a permanent failure after the vault's internal retries. As for action results, 'code' is checked against a pattern, so a new vault code doesn't send the message to the DLQ (P).",
+  "type": "object",
+  "properties": {
+    "ver": {"const": 1},
+    "type": {"const": "command_result"},
+    "command_id": {"$ref": "common.schema.json#/$defs/uuid4"},
+    "command": {"$ref": "inbox-command.v1.schema.json#/$defs/command_name"},
+    "status": {"enum": ["ok", "rejected", "error"]},
+    "code": {
+      "oneOf": [{"$ref": "common.schema.json#/$defs/code"}, {"type": "null"}]
+    },
+    "processed_at": {"$ref": "common.schema.json#/$defs/timestamp"},
+    "result": {
+      "oneOf": [{"type": "object"}, {"type": "null"}]
+    }
+  },
+  "required": ["ver", "type", "command_id", "command", "status", "code", "processed_at", "result"],
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "ok"}}, "required": ["status"]},
+      "then": {"properties": {"code": {"type": "null"}, "result": {"type": "object"}}},
+      "else": {"properties": {"result": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "rejected"}}, "required": ["status"]},
+      "then": {"properties": {"code": {"$ref": "common.schema.json#/$defs/code"}}}
+    },
+    {
+      "if": {
+        "properties": {"status": {"const": "ok"}, "command": {"const": "create_vault"}},
+        "required": ["status", "command"]
+      },
+      "then": {"properties": {"result": {"$ref": "#/$defs/result_create_vault"}}}
+    },
+    {
+      "if": {
+        "properties": {"status": {"const": "ok"}, "command": {"const": "register_application"}},
+        "required": ["status", "command"]
+      },
+      "then": {"properties": {"result": {"$ref": "#/$defs/result_register_application"}}}
+    },
+    {
+      "if": {
+        "properties": {"status": {"const": "ok"}, "command": {"const": "delete_entry"}},
+        "required": ["status", "command"]
+      },
+      "then": {"properties": {"result": {"$ref": "#/$defs/result_delete_entry"}}}
+    },
+    {
+      "if": {
+        "properties": {"status": {"const": "ok"}, "command": {"const": "retire_transport_key"}},
+        "required": ["status", "command"]
+      },
+      "then": {"properties": {"result": {"$ref": "#/$defs/result_retire_transport_key"}}}
+    },
+    {
+      "if": {
+        "properties": {"status": {"const": "ok"}, "command": {"const": "register_model"}},
+        "required": ["status", "command"]
+      },
+      "then": {"properties": {"result": {"$ref": "#/$defs/result_register_model"}}}
+    }
+  ],
+  "$defs": {
+    "result_create_vault": {
+      "description": "The key itself comes in transport_key_published.",
+      "type": "object",
+      "properties": {"kid": {"$ref": "common.schema.json#/$defs/transport_kid"}},
+      "required": ["kid"]
+    },
+    "result_register_application": {
+      "type": "object"
+    },
+    "result_delete_entry": {
+      "type": "object",
+      "properties": {
+        "tombstoned": {"const": true},
+        "pre_tombstoned": {
+          "description": "true when no entry existed yet, so the key was pre-tombstoned (05 §7.3).",
+          "type": "boolean"
+        }
+      },
+      "required": ["tombstoned", "pre_tombstoned"]
+    },
+    "result_retire_transport_key": {
+      "type": "object",
+      "properties": {
+        "retired_kid": {"$ref": "common.schema.json#/$defs/transport_kid"},
+        "new_kid": {"$ref": "common.schema.json#/$defs/transport_kid"}
+      },
+      "required": ["retired_kid", "new_kid"]
+    },
+    "result_register_model": {
+      "type": "object",
+      "properties": {
+        "model_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"},
+        "default_threshold": {
+          "description": "Read by the vault from the checked palm_model.json text.",
+          "type": "number"
+        }
+      },
+      "required": ["model_sha256", "default_threshold"]
+    }
+  }
+}

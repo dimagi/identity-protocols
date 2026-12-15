@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/common.schema.json",
+  "title": "Shared definitions",
+  "description": "Formats used by more than one schema. Patterns are ECMA-262 and anchored with ^ and $; '$' means the end of the string, never 'before a final newline' (see schemas/README.md).",
+  "$defs": {
+    "sha256_hex": {
+      "description": "SHA-256 as 64 lowercase hex characters (05 §1.1).",
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "uaid": {
+      "description": "10 characters of lowercase Crockford base32 (05 §1.1).",
+      "type": "string",
+      "pattern": "^[0-9a-hjkmnp-tv-z]{10}$"
+    },
+    "application_id": {
+      "description": "'app_' then 26 lowercase Crockford base32 characters (05 §1.1).",
+      "type": "string",
+      "pattern": "^app_[0-9a-hjkmnp-tv-z]{26}$"
+    },
+    "vault_id": {
+      "description": "'vlt_' then 26 lowercase Crockford base32 characters (05 §1.1).",
+      "type": "string",
+      "pattern": "^vlt_[0-9a-hjkmnp-tv-z]{26}$"
+    },
+    "resource_id": {
+      "description": "'res_' then 26 lowercase Crockford base32 characters (07 §2.1).",
+      "type": "string",
+      "pattern": "^res_[0-9a-hjkmnp-tv-z]{26}$"
+    },
+    "transport_kid": {
+      "description": "A transport key ID, '<vault_id>:t<n>', n a decimal integer with no leading zeros (05 §1.1).",
+      "type": "string",
+      "pattern": "^vlt_[0-9a-hjkmnp-tv-z]{26}:t[1-9][0-9]*$"
+    },
+    "scheme": {
+      "description": "An ID scheme token, name '-' version (05 §1.2).",
+      "type": "string",
+      "pattern": "^[a-z]{1,8}-[0-9]{1,3}$"
+    },
+    "composite_id": {
+      "description": "A composite ID that passes the validation loop's step 1 only: at most 64 characters, a scheme token, then a body of printable ASCII without spaces (05 §1.2-§1.3). The scheme's own body grammar is checked by the loop, never by a schema (D5a).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z]{1,8}-[0-9]{1,3}-[!-~]+$"
+    },
+    "uuid_lower": {
+      "description": "A lowercase canonical UUID of any version (36 characters).",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "uuid4": {
+      "description": "A lowercase canonical UUIDv4: version nibble 4, variant 8, 9, a or b.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "timestamp": {
+      "description": "RFC 3339 in UTC ending in 'Z', with 0-9 fractional digits. Producers write milliseconds; readers accept any count (05 conventions, §2).",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?Z$"
+    },
+    "case_id": {
+      "description": "A case ID: [A-Za-z0-9._-]{1,64} (05 §2).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "consent_ref": {
+      "description": "An opaque consent reference: [A-Za-z0-9._-]{1,64} (05 §1.1, R7).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "strategy_id": {
+      "description": "A capture strategy ID, defined by the identity app: [a-z0-9._-]{1,64} (05 §3.1). The built-in IDs are in constants/strategies.json.",
+      "type": "string",
+      "pattern": "^[a-z0-9._-]{1,64}$"
+    },
+    "modality": {
+      "description": "A modality name, such as 'palm'. Matchers are registered by modality (05 §3.1).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,31}$"
+    },
+    "base64url": {
+      "description": "Base64url without padding (RFC 4648 §5; 05 conventions).",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]*$"
+    },
+    "hand": {
+      "description": "A hand (05 §3).",
+      "enum": ["left", "right"]
+    },
+    "action_type": {
+      "description": "An action type (05 §2).",
+      "enum": ["enroll", "verify", "delete"]
+    },
+    "delete_reason": {
+      "description": "Why an entry is deleted (05 §3.3); admin deletes use the same codes (07 §5).",
+      "enum": ["consent_withdrawn", "duplicate_enrolment", "error", "other"]
+    },
+    "code": {
+      "description": "A result or rejection code, checked against a pattern, not a closed list (05 §6; D50, review B1.6). Known codes are in constants/codes.json.",
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{0,39}$"
+    },
+    "printable_ascii_64": {
+      "description": "Printable ASCII (space to tilde), 1-64 characters.",
+      "type": "string",
+      "pattern": "^[ -~]{1,64}$"
+    },
+    "dotted_version": {
+      "description": "A dotted numeric version such as '1.1.1'. Compared part by part, a missing part counting as 0 (05 §8).",
+      "type": "string",
+      "pattern": "^[0-9]{1,9}(\\.[0-9]{1,9}){0,7}$"
+    }
+  }
+}

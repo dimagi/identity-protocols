@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/inbox-flag.v1.schema.json",
+  "title": "Inbox message: flag notice",
+  "description": "PersonalID → vault: one flagged refusal at submission, so V3's report holds it (07 §6.2; D47 item 7). No envelope, metadata or username. The vault logs it and reports it; nothing is sent back.",
+  "type": "object",
+  "properties": {
+    "ver": {"const": 1},
+    "type": {"const": "flag"},
+    "flag_id": {
+      "description": "Unique; the vault processes each once.",
+      "$ref": "common.schema.json#/$defs/uuid4"
+    },
+    "code": {
+      "description": "05 §7.1's flagged codes.",
+      "enum": ["ID_NOT_OWNED", "META_MISMATCH", "ID_COLLISION"]
+    },
+    "vault_id": {"$ref": "common.schema.json#/$defs/vault_id"},
+    "application_id": {"$ref": "common.schema.json#/$defs/application_id"},
+    "submitter_uaid": {"$ref": "common.schema.json#/$defs/uaid"},
+    "received_at": {"$ref": "common.schema.json#/$defs/timestamp"},
+    "action_type": {"$ref": "common.schema.json#/$defs/action_type"},
+    "action_id": {
+      "description": "As claimed; sent only if it passes loop step 1.",
+      "$ref": "common.schema.json#/$defs/composite_id"
+    },
+    "vault_key": {
+      "description": "As claimed; sent only if it passes loop step 1.",
+      "$ref": "common.schema.json#/$defs/composite_id"
+    },
+    "related_action_id": {
+      "description": "The earlier action of a collision.",
+      "$ref": "common.schema.json#/$defs/composite_id"
+    },
+    "envelope_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"}
+  },
+  "required": [
+    "ver", "type", "flag_id", "code", "vault_id", "application_id", "submitter_uaid", "received_at",
+    "action_type", "envelope_sha256"
+  ],
+  "if": {"properties": {"code": {"const": "ID_COLLISION"}}, "required": ["code"]},
+  "then": {"required": ["related_action_id"]}
+}

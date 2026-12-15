@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/outbox-transport-key-published.v1.schema.json",
+  "title": "Outbox message: transport_key_published",
+  "description": "Vault → PersonalID: a new transport public key (07 §6.3), after create_vault or retire_transport_key. PersonalID creates the TransportKey, storing signature verbatim, and activates the vault. Applied once per kid.",
+  "type": "object",
+  "properties": {
+    "ver": {"const": 1},
+    "type": {"const": "transport_key_published"},
+    "vault_id": {"$ref": "common.schema.json#/$defs/vault_id"},
+    "kid": {"$ref": "common.schema.json#/$defs/transport_kid"},
+    "alg": {
+      "description": "The key's own algorithm. PersonalID never serves it in the config, whose alg is the constant RSA-OAEP-256+A256GCM (07 §3.2, review B2.5).",
+      "const": "RSA-OAEP-256"
+    },
+    "public_key": {
+      "description": "SubjectPublicKeyInfo DER, base64url.",
+      "allOf": [{"$ref": "common.schema.json#/$defs/base64url"}],
+      "minLength": 1
+    },
+    "signature": {
+      "description": "Reserved (D46): null until signed transport keys are built. Stored and served byte for byte."
+    },
+    "published_at": {"$ref": "common.schema.json#/$defs/timestamp"},
+    "command_id": {
+      "description": "The create_vault or retire_transport_key command that caused it.",
+      "$ref": "common.schema.json#/$defs/uuid4"
+    }
+  },
+  "required": ["ver", "type", "vault_id", "kid", "alg", "public_key", "signature", "published_at", "command_id"]
+}

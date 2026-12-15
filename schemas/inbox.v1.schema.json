@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/inbox.v1.schema.json",
+  "title": "Any inbox message (PersonalID → vault)",
+  "description": "Every inbox message is JSON with ver 1 and a type: action, command or flag (07 §6.2). This schema dispatches on type; an unknown type fails.",
+  "type": "object",
+  "properties": {
+    "ver": {"const": 1},
+    "type": {"enum": ["action", "command", "flag"]}
+  },
+  "required": ["ver", "type"],
+  "allOf": [
+    {
+      "if": {"properties": {"type": {"const": "action"}}, "required": ["type"]},
+      "then": {"$ref": "inbox-action.v1.schema.json"}
+    },
+    {
+      "if": {"properties": {"type": {"const": "command"}}, "required": ["type"]},
+      "then": {"$ref": "inbox-command.v1.schema.json"}
+    },
+    {
+      "if": {"properties": {"type": {"const": "flag"}}, "required": ["type"]},
+      "then": {"$ref": "inbox-flag.v1.schema.json"}
+    }
+  ]
+}
