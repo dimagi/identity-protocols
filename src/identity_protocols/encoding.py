@@ -65,7 +65,7 @@ def _too_deep(text: str, max_depth: int) -> bool:
     return False
 
 
-def _storable_text(value) -> None:
+def _require_storable_text(value) -> None:
     """Refuse a string, key or value, that a store can't hold as text: a lone surrogate, which an escape
     such as \\ud800 can produce, or NUL, which \\u0000 can. PostgreSQL refuses NUL in text and jsonb, and
     logs the statement it refused, values and all. The nesting bound keeps this walk shallow."""
@@ -78,11 +78,11 @@ def _storable_text(value) -> None:
             raise ValueError("a NUL character")
     elif isinstance(value, dict):
         for key, item in value.items():
-            _storable_text(key)
-            _storable_text(item)
+            _require_storable_text(key)
+            _require_storable_text(item)
     elif isinstance(value, list):
         for item in value:
-            _storable_text(item)
+            _require_storable_text(item)
 
 
 def loads(data: bytes | str):
@@ -107,7 +107,7 @@ def loads(data: bytes | str):
         raise ValueError("not JSON") from None
     except RecursionError:  # a backstop: the nesting bound comes first
         raise ValueError("too deeply nested") from None
-    _storable_text(value)
+    _require_storable_text(value)
     return value
 
 
