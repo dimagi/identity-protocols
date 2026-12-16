@@ -13,7 +13,7 @@ import re
 
 import jsonschema
 from jsonschema import Draft202012Validator, ValidationError
-from referencing import Registry, Resource
+from referencing import Registry
 from referencing.jsonschema import DRAFT202012
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
@@ -63,8 +63,13 @@ def schemas() -> dict[str, dict]:
 
 @functools.cache
 def registry() -> Registry:
-    resources = [(s["$id"], Resource.from_contents(s, default_specification=DRAFT202012)) for s in schemas().values()]
-    return Registry().with_resources(resources)
+    """Every schema, without its $schema: jsonschema picks the validator for a referenced schema by its
+    $schema, which would be the stock draft 2020-12 one, without the rules above. Every schema here is
+    draft 2020-12, so leaving it out keeps EcmaValidator across each $ref."""
+    return Registry().with_resources(
+        (s["$id"], DRAFT202012.create_resource({k: v for k, v in s.items() if k != "$schema"}))
+        for s in schemas().values()
+    )
 
 
 @functools.cache

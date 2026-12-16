@@ -52,6 +52,10 @@ has vectors that fail an implementation that skips it.
 - **An integer is an integer token.** `1.0` doesn't satisfy `"type": "integer"`, and so doesn't
   satisfy `ver1` (P). Plain JSON Schema would accept it, and a typed Kotlin reader wouldn't, so the
   parser keeps the difference.
+- **The rules hold in every schema a `$ref` reaches**, not only the one validation starts from.
+  A validator that picks its rules by `$schema` drops them on entering another schema file: the
+  Python `jsonschema` package switches to its stock draft 2020-12 validator there. Give it the
+  schemas without their `$schema` (every one is draft 2020-12), and it keeps its own.
 - **Canonical base64url.** No padding, and the unused bits of the last character are zero. A
   lenient decoder reads two encodings as the same bytes, so one envelope would have two digests (P).
 - **Metadata is canonical text** (05 §4). Before its schema, a metadata document must be: printable

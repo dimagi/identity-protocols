@@ -1529,6 +1529,9 @@ def messages() -> None:
     vec("inbox-unknown-type", "An inbox message of unknown type.", "inbox.v1", {"ver": 1, "type": "status"}, False)
     vec("inbox-version-float", "An inbox action whose 'ver' is written 1.0.", "inbox.v1", dict(a.inbox(at), ver=1.0),
         False)
+    vec("inbox-action-id-trailing-newline", "An inbox action whose action_id ends in a newline. The rules of "
+        "schemas/README.md hold in every schema a $ref reaches, here inbox-action.v1 through inbox.v1, so '$' is "
+        "the end of the string.", "inbox.v1", dict(a.inbox(at), action_id=a.action_id + "\n"), False)
     vec("inbox-unknown-command", "A command this version doesn't define, from an admin. Its wrapper is valid, so it "
         "reaches the vault, which answers ARGS_INVALID (P; vault-unknown-command).", "inbox.v1",
         dict(built["delete_entry"], command="purge_everything", args={"vault_id": VAULT_A}))
@@ -1587,6 +1590,9 @@ def messages() -> None:
     ok_result = action_result(a, done, model_sha256=M1.model_sha256, enroll={"hand": "left", "templates_stored": 5})
     vec("outbox-missing-wrapper", "An action_result without the {ver, type} wrapper (review B1.2).", "outbox.v1",
         {k: v for k, v in ok_result.items() if k != "ver"}, False)
+    vec("outbox-result-version-float", "An action_result whose result's 'ver' is written 1.0. The rules of "
+        "schemas/README.md hold in every schema a $ref reaches, here result.v1 through outbox.v1, so 1.0 isn't an "
+        "integer.", "outbox.v1", dict(ok_result, result=dict(ok_result["result"], ver=1.0)), False)
 
     # check_message: the schema, then the cross-field rules a schema can't state.
     check("inbox-action", "An inbox action consistent with its envelope.", "inbox", a.inbox(at))
