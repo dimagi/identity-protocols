@@ -47,9 +47,11 @@ has vectors that fail an implementation that skips it.
     (`constants/limits.json`'s `json_max_depth`). Check it before parsing, so no parser recurses
     on hostile input;
   - a `\u` escape for a lone surrogate (U+D800 to U+DFFF not in a pair), which isn't text;
-  - the escape `\u0000`, NUL, in a string or a key. PostgreSQL can't store it in `text` or `jsonb`,
-    and logs the statement it refused with every value in it (P). A NUL written raw is a control
-    character, which JSON refuses anyway;
+  - NUL (U+0000), however it is written, in any string or key anywhere in the document, including
+    a field readers ignore. Check the decoded strings: JSON carries NUL only as the escape `\u0000`,
+    since a raw control character isn't JSON, but some parsers let a raw one through. PostgreSQL
+    can't store NUL in `text` or `jsonb`, so the write would fail (P). With its default logging
+    settings, it also logs the failed statement, which can carry the values;
   - bytes that aren't UTF-8, or that start with a byte-order mark. Python's `json.loads` would
     otherwise accept a BOM, UTF-16 and UTF-32.
 - **An integer is an integer token.** `1.0` doesn't satisfy `"type": "integer"`, and so doesn't
@@ -68,6 +70,10 @@ has vectors that fail an implementation that skips it.
   16 KiB, is checked first (`META_TOO_LARGE`).
 - **Formats aren't used.** Every format is a pattern, so nothing depends on a validator's optional
   `format` support.
+
+**Store the parsed value.** To keep a document in a `jsonb` column, store the value the strict
+parser returns, never the original text. The parser reads a number such as `1e-16384` as 0.0, but
+`jsonb` refuses that text, so the write would fail.
 
 ## From schema errors to codes
 
@@ -133,7 +139,8 @@ PersonalID leaves an outbox message that breaks either of the last two unapplied
 
 ## Choices made here (P)
 
-The specs left these open. Each is listed here, and the schema's `description` states the rule.
+The specs left these open. Each is listed here. A schema's choice is also stated in that schema's
+`description`, and a parser's in "Rules every validator and parser must follow" above.
 
 - **ID syntax, step 1** (`common#/$defs/composite_id`): "ASCII" is read as printable ASCII without
   spaces.
@@ -152,5 +159,8 @@ The specs left these open. Each is listed here, and the schema's `description` s
   the metadata's outline fields.
 - **Outline fields** (`metadata-*.v1`): `outline_rotation` and `outline_scale` are `null` together.
 - **Metadata escapes**: only `\"` and `\\`.
+- **NUL** (U+0000): refused in any string or key, since PostgreSQL can't store it.
+- **Canonical base64url**: no padding, and the last character's unused bits are zero, so one
+  envelope has one digest.
 - **Manifest file names**: a plain name that can't be `manifest.json`, since files are served at
   `identity/resources/<resource_id>/<name>`.
