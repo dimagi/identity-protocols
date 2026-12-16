@@ -884,9 +884,14 @@ def header_rules() -> None:
               ctx(case_id="case 0001"))
 
     # Precedence: one vector for each pair of adjacent stages (schemas/README.md).
-    parse_vec("precedence-structure-before-version", "A missing kid and 'ver' 2: the structure stage comes first, "
-              "so ENVELOPE_MALFORMED.", "enroll", both(lambda h: h.pop("kid"), lambda h: h.update(ver=2)),
-              "ENVELOPE_MALFORMED")
+    parse_vec("precedence-version-before-structure", "A missing kid and 'ver' 2: the version stage comes first, "
+              "since the allow-list is version 1's, so UNSUPPORTED_VERSION (07 §3.3 step 6).", "enroll",
+              both(lambda h: h.pop("kid"), lambda h: h.update(ver=2)), "UNSUPPORTED_VERSION")
+    parse_vec("precedence-version-before-allow-list", "'ver' 2 with a parameter version 1 doesn't list, as a later "
+              "version's envelope would carry (05 §9): UNSUPPORTED_VERSION, not ENVELOPE_MALFORMED (07 §3.3 step 6).", "enroll",
+              lambda h: h.update(ver=2, signature_ref="x"), "UNSUPPORTED_VERSION")
+    parse_vec("missing-ver", "No 'ver' at all: a required parameter is missing, so ENVELOPE_MALFORMED.", "enroll",
+              lambda h: h.pop("ver"), "ENVELOPE_MALFORMED")
     parse_vec("precedence-version-before-type", "'ver' 2 and 'type' reenroll: UNSUPPORTED_VERSION.", "enroll",
               lambda h: h.update(ver=2, type="reenroll"), "UNSUPPORTED_VERSION")
     parse_vec("precedence-version-before-per-type", "'ver' 2 and no model_sha256: UNSUPPORTED_VERSION.", "verify",

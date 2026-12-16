@@ -4,8 +4,8 @@
   "title": "Envelope protected header, version 1",
   "description": "The JWE protected header of an identity action (05 §2): an allow-list with a closed 'context'. The header is valid when every stage in 'allOf' passes. To get a code, validate against the stages in 'allOf' order: the first that fails gives its 'x-code'. Stages marked 'x-step': 6 are 07 §3.3's step 6 (the parse_header operation); those marked 10 are its step 10 (check_context), which PersonalID runs after the ID loop (step 9). A schema can't see duplicate JSON keys, NaN or a non-canonical number; the parser refuses those first (ENVELOPE_MALFORMED). 'action_id' and 'vault_key' are only strings here: the ID loop checks them (05 §1.3, D5a). schemas/README.md gives the full mapping.",
   "allOf": [
-    {"$ref": "#/$defs/structure"},
     {"$ref": "#/$defs/version"},
+    {"$ref": "#/$defs/structure"},
     {"$ref": "#/$defs/type"},
     {"$ref": "#/$defs/attachments"},
     {"$ref": "#/$defs/per_type"},
@@ -49,7 +49,7 @@
     "version": {
       "x-code": "UNSUPPORTED_VERSION",
       "x-step": 6,
-      "description": "Protocol version 1, the integer token 1. Any other value, including \"1\" or 1.0, is UNSUPPORTED_VERSION (P).",
+      "description": "Protocol version 1, the integer token 1. Any other value, including \"1\" or 1.0, is UNSUPPORTED_VERSION (P). Checked first, as 07 §3.3 step 6 says: the allow-list in 'structure' is version 1's, and a new header parameter means a new ver (05 §9), so a later version's envelope is UNSUPPORTED_VERSION, not ENVELOPE_MALFORMED. A missing ver passes here and fails 'structure'.",
       "properties": {"ver": {"$ref": "common.schema.json#/$defs/ver1"}}
     },
     "type": {

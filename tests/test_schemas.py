@@ -75,7 +75,7 @@ def test_header_stages_carry_their_codes_in_order():
     names = [entry["$ref"].removeprefix("#/$defs/") for entry in header["allOf"]]
     stages = [header["$defs"][n] for n in names]
     assert [s["x-code"] for s in stages] == [
-        "ENVELOPE_MALFORMED", "UNSUPPORTED_VERSION", "UNSUPPORTED_TYPE", "ATTACHMENTS_NOT_SUPPORTED",
+        "UNSUPPORTED_VERSION", "ENVELOPE_MALFORMED", "UNSUPPORTED_TYPE", "ATTACHMENTS_NOT_SUPPORTED",
         "ENVELOPE_MALFORMED", "CONTEXT_INVALID", "CONSENT_REF_INVALID"]
     steps = [s["x-step"] for s in stages]
     assert steps == sorted(steps) and set(steps) == {6, 10}, "step 6's stages all come before step 10's"

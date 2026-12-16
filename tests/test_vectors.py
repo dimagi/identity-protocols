@@ -238,7 +238,8 @@ def test_header_precedence_has_a_vector_for_each_adjacent_pair_of_stages():
     stages = [code for _, code, _ in ref.header_stages()]
     ids = {v["id"] for v in PURE}
     assert len(stages) == 7
-    for vid in ("header-precedence-structure-before-version", "header-precedence-version-before-type",
+    for vid in ("header-precedence-version-before-structure", "header-precedence-version-before-allow-list",
+                "header-precedence-version-before-type",
                 "header-precedence-type-before-attachments", "header-precedence-attachments-before-per-type",
                 "header-precedence-per-type-before-context", "header-precedence-context-before-consent"):
         assert vid in ids, vid
