@@ -36,7 +36,7 @@ has vectors that fail an implementation that skips it.
   `re` and Java's `java.util.regex` both let `$` match before a final newline, so
   `"case-0001\n"` would pass `^[A-Za-z0-9._-]{1,64}$`. Off-the-shelf validators inherit that:
   the Python `jsonschema` package calls `re.search`. Read a final `$` as `\Z` (Python) or `\z`
-  (Java), as `tests/support.py` does.
+  (Java), as `identity_protocols.schemas.ecma_regex` does.
 - **Portable patterns only.** No `\d`, `\w` or `\s`, whose meaning differs between engines.
 - **Strict JSON.** A schema can't see any of these, so the parser refuses them, and the document
   is malformed for its kind (`ENVELOPE_MALFORMED`, `RECORD_INVALID`, `META_INVALID`, `MODEL_INVALID`,
