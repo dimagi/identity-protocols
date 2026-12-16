@@ -1,0 +1,36 @@
+{
+  "id": "header-case-id-65",
+  "kind": "pure",
+  "group": "header-rules",
+  "description": "A case_id of 65 characters: CONTEXT_INVALID.",
+  "inputs": {
+    "operation": "check_context",
+    "header": {
+      "alg": "RSA-OAEP-256",
+      "enc": "A256GCM",
+      "kid": "vlt_test0vt0a00000000000000000:t1",
+      "typ": "identity-action",
+      "cty": "application/json",
+      "ver": 1,
+      "type": "enroll",
+      "action_id": "uk-1-k3f9q2abcd-f02593f9-b2eb-442e-8c4b-afbdc8596339",
+      "application_id": "app_test0app0a0000000000000000",
+      "vault_key": "uk-1-k3f9q2abcd-4b5408de-1232-48cc-83e8-0f5815e126c5",
+      "context": {
+        "form_instance_id": "9bf8899c-3876-4dcd-b23b-4429cf9e1717",
+        "case_id": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "created_at": "2027-01-15T08:55:00.000Z",
+        "consent_ref": "palm-consent-v1"
+      },
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+      "meta_sha256": "6139ce3960ea34058ae2d7d2caa5b609658a9d0a9441ae11fc5d64fee4371d12",
+      "attachments": []
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "CONTEXT_INVALID"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/config-response.v1.schema.json",
+  "title": "GET identity/applications/ response",
+  "description": "The response body of GET identity/applications/ (07 §3.2): one config per Application where the caller's membership is active or in its grace. No memberships gives an empty list. Each item is checked on its own against the config schema for its config_ver, so one unusable config doesn't hide the others (06 §7.1).",
+  "type": "object",
+  "properties": {
+    "applications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "config_ver": {"type": "integer", "minimum": 1},
+          "application_id": {"$ref": "common.schema.json#/$defs/application_id"}
+        },
+        "required": ["config_ver", "application_id"]
+      }
+    }
+  },
+  "required": ["applications"]
+}

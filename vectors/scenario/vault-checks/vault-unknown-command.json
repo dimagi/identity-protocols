@@ -1,0 +1,92 @@
+{
+  "id": "vault-unknown-command",
+  "kind": "scenario",
+  "group": "vault-checks",
+  "description": "A command the vault doesn't know, with a valid wrapper: rejected, ARGS_INVALID, so PersonalID always gets an answer (P).",
+  "requires": {
+    "vault": [
+      "V1c"
+    ]
+  },
+  "inputs": {
+    "vault": {
+      "vault_id": "vlt_test0vt0a00000000000000000",
+      "transport_keys": [
+        {
+          "kid": "vlt_test0vt0a00000000000000000:t1",
+          "key": "test-transport"
+        }
+      ],
+      "applications": [
+        {
+          "application_id": "app_test0app0a0000000000000000",
+          "id_schemes": [
+            "uk-1"
+          ]
+        }
+      ],
+      "models": [
+        {
+          "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+          "default_threshold": 0.5,
+          "embedding_dim": 512,
+          "model_config": "{\n  \"synthetic\": true,\n  \"note\": \"Synthetic model config for identity-protocols test vectors. Not a real model.\",\n  \"name\": \"synthetic-test-1\",\n  \"embedding_dim\": 512,\n  \"default_threshold\": 0.5,\n  \"thresholds\": [\n    {\n      \"far\": 0.01,\n      \"threshold\": 0.4\n    },\n    {\n      \"far\": 0.001,\n      \"threshold\": 0.5\n    },\n    {\n      \"far\": 0.0001,\n      \"threshold\": 0.6\n    }\n  ]\n}\n"
+        }
+      ],
+      "matchers": {
+        "palm": {
+          "enroll": [
+            "palm.enrol.v1"
+          ],
+          "verify": [
+            "palm.verify.v1"
+          ]
+        }
+      }
+    }
+  },
+  "clock": "2027-01-15T09:00:00.000Z",
+  "steps": [
+    {
+      "at": "2027-01-15T09:01:00.000Z",
+      "deliver": {
+        "ver": 1,
+        "type": "command",
+        "command_id": "98a1313d-bce4-4ee2-b761-fceead59d14f",
+        "command": "purge_everything",
+        "issued_at": "2027-01-15T09:01:00.000Z",
+        "issued_by": {
+          "kind": "personalid_admin",
+          "ref": "1"
+        },
+        "args": {
+          "vault_id": "vlt_test0vt0a00000000000000000"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "vault": {
+      "steps": [
+        {
+          "step": 0,
+          "outbox": [
+            {
+              "ver": 1,
+              "type": "command_result",
+              "command_id": "98a1313d-bce4-4ee2-b761-fceead59d14f",
+              "command": "purge_everything",
+              "status": "rejected",
+              "code": "ARGS_INVALID",
+              "processed_at": "2027-01-15T09:01:00.000Z",
+              "result": null
+            }
+          ]
+        }
+      ],
+      "entries": {},
+      "pending": [],
+      "flagged": []
+    }
+  }
+}

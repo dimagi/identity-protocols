@@ -1,0 +1,20 @@
+{
+  "id": "ids-uuid-without-hyphens",
+  "kind": "pure",
+  "group": "ids",
+  "description": "The UUID isn't in canonical 8-4-4-4-12 form (step 3).",
+  "inputs": {
+    "operation": "parse_id",
+    "id": "uk-1-k3f9q2abcd-1b4e28ba2fa141d2883f0016d3cca427",
+    "id_schemes": [
+      "uk-1"
+    ]
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "ID_MALFORMED",
+      "step": 3
+    }
+  }
+}

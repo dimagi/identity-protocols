@@ -1,0 +1,20 @@
+{
+  "id": "metadata-verify-two-hands",
+  "kind": "pure",
+  "group": "metadata",
+  "description": "A verify of a left and a right sample: hands has both.",
+  "inputs": {
+    "operation": "check_metadata",
+    "type": "verify",
+    "metadata": "eyJ2ZXIiOjEsImNvbW1jYXJlX3ZlcnNpb24iOiIyLjY2LjAiLCJpZGVudGl0eV9hcHBfdmVyc2lvbiI6IjAuMS4wLXRlc3QiLCJkZXZpY2UiOnsibWFudWZhY3R1cmVyIjoiU3ludGhldGljQ28iLCJtb2RlbCI6IlRlc3QgRGV2aWNlIDEiLCJzZGtfaW50IjozMCwiYWJpIjoiYXJtNjQtdjhhIn0sIm1vZGVsX3NoYTI1NiI6ImQwZDNjMGVmMDZiYTg1OTVkZDk2MzNjNTRmYjc4NjY2ZjE4YzEyOWFjMmFlZjQ0MTlmM2MxZjQzOGFiZWVhMWIiLCJzdHJhdGVneSI6InBhbG0udmVyaWZ5LnYxIiwiaGFuZHMiOlsibGVmdCIsInJpZ2h0Il0sImNhcHR1cmVzIjpbeyJoYW5kIjoibGVmdCIsImF0dGVtcHRzIjoxLCJjYXB0dXJlX21zIjoyMTAwLCJlbmdhZ2VkX21zIjoxNjAwLCJ0b3JjaCI6ZmFsc2UsIm91dGxpbmVfcm90YXRpb24iOm51bGwsIm91dGxpbmVfc2NhbGUiOm51bGwsImhhbmRlZG5lc3MiOiJMZWZ0IiwiaGFuZGVkbmVzc19zY29yZSI6MC45N30seyJoYW5kIjoicmlnaHQiLCJhdHRlbXB0cyI6MiwiY2FwdHVyZV9tcyI6MjI3MywiZW5nYWdlZF9tcyI6MTY5NywidG9yY2giOmZhbHNlLCJvdXRsaW5lX3JvdGF0aW9uIjpudWxsLCJvdXRsaW5lX3NjYWxlIjpudWxsLCJoYW5kZWRuZXNzIjoiUmlnaHQiLCJoYW5kZWRuZXNzX3Njb3JlIjowLjk2fV19",
+    "header": {
+      "meta_sha256": "7f6f54fb09454eb09327be56e92d0608bcafc914b747f9b548cbe31d2592c6cf",
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

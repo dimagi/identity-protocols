@@ -1,0 +1,30 @@
+{
+  "id": "manifest-requires-mediapipe-numeric",
+  "kind": "pure",
+  "group": "manifest",
+  "description": "requires.mediapipe '1.9.0' against an installed '1.10.0': parts compare as numbers, not text, so it is met.",
+  "inputs": {
+    "operation": "verify_bundle",
+    "config_resource": {
+      "sha256": "af5f41b0030a5713820c4303831d7859c671358c4214aba13378252383f242af",
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b"
+    },
+    "manifest": "{\n  \"ver\": 1,\n  \"bundle\": {\n    \"name\": \"synthetic-test-bundle\",\n    \"version\": \"test-1\"\n  },\n  \"model_sha256\": \"d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b\",\n  \"files\": [\n    {\n      \"name\": \"synthetic_weights.bin\",\n      \"role\": \"embedding_weights\",\n      \"sha256\": \"79a89b42e9a02926d11a34184f7283244c42a4c0b6ca8b2ba2a0839b06e6cade\",\n      \"size\": 448\n    },\n    {\n      \"name\": \"synthetic_landmarker.task\",\n      \"role\": \"landmarker\",\n      \"sha256\": \"eebb5bca96e67c234780316ccefa5e5afb2c143bb0e12cd3dd7e1fdacfc0dbb9\",\n      \"size\": 236\n    },\n    {\n      \"name\": \"palm_model.json\",\n      \"role\": \"model_config\",\n      \"sha256\": \"a301b286a1c9bfb58e73c4af3a6f441c49e738ff923eb0a6d60bf9832bb4688a\",\n      \"size\": 387\n    }\n  ],\n  \"requires\": {\n    \"mediapipe\": \"1.9.0\",\n    \"min_identity_app_version_code\": 3\n  },\n  \"model\": {\n    \"family\": \"synthetic\",\n    \"embedding_dim\": 512,\n    \"input\": \"synthetic\"\n  },\n  \"provenance\": {\n    \"source_run\": \"synthetic\",\n    \"created_at\": \"2026-12-15T00:00:00.000Z\",\n    \"licence\": \"test data only\"\n  }\n}\n",
+    "files": {
+      "synthetic_weights.bin": "SURFTlRJVFktUFJPVE9DT0xTIFNZTlRIRVRJQyBURVNUIFdFSUdIVFMuIE5PVCBBIE1PREVMLgpJREVOVElUWS1QUk9UT0NPTFMgU1lOVEhFVElDIFRFU1QgV0VJR0hUUy4gTk9UIEEgTU9ERUwuCklERU5USVRZLVBST1RPQ09MUyBTWU5USEVUSUMgVEVTVCBXRUlHSFRTLiBOT1QgQSBNT0RFTC4KSURFTlRJVFktUFJPVE9DT0xTIFNZTlRIRVRJQyBURVNUIFdFSUdIVFMuIE5PVCBBIE1PREVMLgpJREVOVElUWS1QUk9UT0NPTFMgU1lOVEhFVElDIFRFU1QgV0VJR0hUUy4gTk9UIEEgTU9ERUwuCklERU5USVRZLVBST1RPQ09MUyBTWU5USEVUSUMgVEVTVCBXRUlHSFRTLiBOT1QgQSBNT0RFTC4KSURFTlRJVFktUFJPVE9DT0xTIFNZTlRIRVRJQyBURVNUIFdFSUdIVFMuIE5PVCBBIE1PREVMLgpJREVOVElUWS1QUk9UT0NPTFMgU1lOVEhFVElDIFRFU1QgV0VJR0hUUy4gTk9UIEEgTU9ERUwuCg",
+      "synthetic_landmarker.task": "SURFTlRJVFktUFJPVE9DT0xTIFNZTlRIRVRJQyBURVNUIExBTkRNQVJLRVIuIE5PVCBBIE1PREVMLgpJREVOVElUWS1QUk9UT0NPTFMgU1lOVEhFVElDIFRFU1QgTEFORE1BUktFUi4gTk9UIEEgTU9ERUwuCklERU5USVRZLVBST1RPQ09MUyBTWU5USEVUSUMgVEVTVCBMQU5ETUFSS0VSLiBOT1QgQSBNT0RFTC4KSURFTlRJVFktUFJPVE9DT0xTIFNZTlRIRVRJQyBURVNUIExBTkRNQVJLRVIuIE5PVCBBIE1PREVMLgo",
+      "palm_model.json": "ewogICJzeW50aGV0aWMiOiB0cnVlLAogICJub3RlIjogIlN5bnRoZXRpYyBtb2RlbCBjb25maWcgZm9yIGlkZW50aXR5LXByb3RvY29scyB0ZXN0IHZlY3RvcnMuIE5vdCBhIHJlYWwgbW9kZWwuIiwKICAibmFtZSI6ICJzeW50aGV0aWMtdGVzdC0xIiwKICAiZW1iZWRkaW5nX2RpbSI6IDUxMiwKICAiZGVmYXVsdF90aHJlc2hvbGQiOiAwLjUsCiAgInRocmVzaG9sZHMiOiBbCiAgICB7CiAgICAgICJmYXIiOiAwLjAxLAogICAgICAidGhyZXNob2xkIjogMC40CiAgICB9LAogICAgewogICAgICAiZmFyIjogMC4wMDEsCiAgICAgICJ0aHJlc2hvbGQiOiAwLjUKICAgIH0sCiAgICB7CiAgICAgICJmYXIiOiAwLjAwMDEsCiAgICAgICJ0aHJlc2hvbGQiOiAwLjYKICAgIH0KICBdCn0K"
+    },
+    "installed": {
+      "identity_app_version_code": 5,
+      "mediapipe": "1.10.0"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true,
+      "bundle_sha256": "af5f41b0030a5713820c4303831d7859c671358c4214aba13378252383f242af",
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b"
+    }
+  }
+}

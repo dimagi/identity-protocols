@@ -1,0 +1,19 @@
+{
+  "id": "messages-inbox-unknown-type",
+  "kind": "pure",
+  "group": "messages",
+  "description": "An inbox message of unknown type.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "inbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "status"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false
+    }
+  }
+}

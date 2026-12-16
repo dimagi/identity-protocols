@@ -1,0 +1,24 @@
+{
+  "id": "results-rejected-unparsed-header",
+  "kind": "pure",
+  "group": "results",
+  "description": "status rejected for an envelope whose header the vault couldn't parse: type and vault_key are null (P).",
+  "inputs": {
+    "operation": "validate",
+    "schema": "result.v1",
+    "document": {
+      "ver": 1,
+      "action_id": "uk-1-k3f9q2abcd-6cb0d5d6-983e-4f81-8f7e-1715e0d7c07a",
+      "type": null,
+      "vault_key": null,
+      "status": "rejected",
+      "code": "ENVELOPE_MALFORMED",
+      "processed_at": "2027-01-15T09:03:00.000Z"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

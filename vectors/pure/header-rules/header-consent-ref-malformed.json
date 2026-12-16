@@ -1,0 +1,36 @@
+{
+  "id": "header-consent-ref-malformed",
+  "kind": "pure",
+  "group": "header-rules",
+  "description": "An enrol whose consent_ref has a space: CONSENT_REF_INVALID.",
+  "inputs": {
+    "operation": "check_context",
+    "header": {
+      "alg": "RSA-OAEP-256",
+      "enc": "A256GCM",
+      "kid": "vlt_test0vt0a00000000000000000:t1",
+      "typ": "identity-action",
+      "cty": "application/json",
+      "ver": 1,
+      "type": "enroll",
+      "action_id": "uk-1-k3f9q2abcd-7874e894-b5b3-4fa3-b6cf-ff566e923f77",
+      "application_id": "app_test0app0a0000000000000000",
+      "vault_key": "uk-1-k3f9q2abcd-3a1518fe-feb0-42de-aaff-c5c8f9611493",
+      "context": {
+        "form_instance_id": "803978fa-70cd-4d37-9b39-78b01ad6c769",
+        "case_id": "2efe27cc-2ef9-4477-8387-46a922fab3b5",
+        "created_at": "2027-01-15T08:55:00.000Z",
+        "consent_ref": "palm consent"
+      },
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+      "meta_sha256": "44c15cec7d468440f18b1daa8943c3a471d5887a8fc3f00639571aa8572a055f",
+      "attachments": []
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "CONSENT_REF_INVALID"
+    }
+  }
+}

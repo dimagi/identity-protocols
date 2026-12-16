@@ -1,0 +1,33 @@
+{
+  "id": "manifest-model-sha256-duplicate-role",
+  "kind": "pure",
+  "group": "manifest",
+  "description": "model_config twice: each model role must appear exactly once.",
+  "inputs": {
+    "operation": "model_sha256",
+    "files": [
+      {
+        "role": "embedding_weights",
+        "sha256": "79a89b42e9a02926d11a34184f7283244c42a4c0b6ca8b2ba2a0839b06e6cade"
+      },
+      {
+        "role": "landmarker",
+        "sha256": "eebb5bca96e67c234780316ccefa5e5afb2c143bb0e12cd3dd7e1fdacfc0dbb9"
+      },
+      {
+        "role": "model_config",
+        "sha256": "a301b286a1c9bfb58e73c4af3a6f441c49e738ff923eb0a6d60bf9832bb4688a"
+      },
+      {
+        "role": "model_config",
+        "sha256": "a301b286a1c9bfb58e73c4af3a6f441c49e738ff923eb0a6d60bf9832bb4688a"
+      }
+    ]
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "MANIFEST_INVALID"
+    }
+  }
+}

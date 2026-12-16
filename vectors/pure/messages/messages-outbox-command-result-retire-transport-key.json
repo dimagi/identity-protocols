@@ -1,0 +1,28 @@
+{
+  "id": "messages-outbox-command-result-retire-transport-key",
+  "kind": "pure",
+  "group": "messages",
+  "description": "The vault's ok command_result for retire_transport_key, with its result shape.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "outbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "command_result",
+      "command_id": "39c18e91-ec87-4d9d-b699-5d45e917f7c3",
+      "command": "retire_transport_key",
+      "status": "ok",
+      "code": null,
+      "processed_at": "2027-01-15T09:02:00.000Z",
+      "result": {
+        "retired_kid": "vlt_test0vt0a00000000000000000:t1",
+        "new_kid": "vlt_test0vt0a00000000000000000:t2"
+      }
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

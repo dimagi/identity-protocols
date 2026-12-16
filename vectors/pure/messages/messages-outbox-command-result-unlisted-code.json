@@ -1,0 +1,25 @@
+{
+  "id": "messages-outbox-command-result-unlisted-code",
+  "kind": "pure",
+  "group": "messages",
+  "description": "A rejected command with a code the list doesn't have yet, which matches the pattern: valid, so it doesn't go to the DLQ (P).",
+  "inputs": {
+    "operation": "validate",
+    "schema": "outbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "command_result",
+      "command_id": "a2579c14-316e-43ee-bb89-0e6b5f4bf075",
+      "command": "delete_entry",
+      "status": "rejected",
+      "code": "VAULT_DRAINING",
+      "processed_at": "2027-01-15T09:02:00.000Z",
+      "result": null
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

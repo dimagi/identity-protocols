@@ -1,0 +1,35 @@
+{
+  "id": "header-consent-ref-missing-on-enroll",
+  "kind": "pure",
+  "group": "header-rules",
+  "description": "An enrol with no consent_ref: CONSENT_REF_INVALID.",
+  "inputs": {
+    "operation": "check_context",
+    "header": {
+      "alg": "RSA-OAEP-256",
+      "enc": "A256GCM",
+      "kid": "vlt_test0vt0a00000000000000000:t1",
+      "typ": "identity-action",
+      "cty": "application/json",
+      "ver": 1,
+      "type": "enroll",
+      "action_id": "uk-1-k3f9q2abcd-dcbd82a8-9d38-4195-857b-e57d7623407b",
+      "application_id": "app_test0app0a0000000000000000",
+      "vault_key": "uk-1-k3f9q2abcd-db5c960f-1300-4b1e-8aa0-8ebbc7f92f57",
+      "context": {
+        "form_instance_id": "90110053-3653-44c1-9c13-973251d54ab4",
+        "case_id": "9c5e2c38-b45d-42e1-8f04-7636c635a776",
+        "created_at": "2027-01-15T08:55:00.000Z"
+      },
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+      "meta_sha256": "1d6735fa3745a82de0017b7f2dee003770dc62979ef6c8aea005b0923fffe434",
+      "attachments": []
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "CONSENT_REF_INVALID"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "envelope-header-not-json",
+  "kind": "pure",
+  "group": "envelope",
+  "description": "The protected header decodes to text that isn't JSON: ENVELOPE_MALFORMED.",
+  "inputs": {
+    "operation": "parse_header",
+    "envelope": "bm90IGpzb24.p6MemQcvzbBeHfmXQpUnq7SfBZuL3BIvQ17n3fs0c6qjR99zLjlJ_bnbA_IkWkeRv-ddKLm50TIkIKb5ekzjMLAb2Jt3FAIQV4X_mwwIGbhqFVgyqMjEOgnQL1G6lCEQIvWFabNCdwPmsyDKb9L0qTLNs3FCUYTVWK9tMcB6yFZKYtsjuzqR-3XyUP9UP17ZVj11VF4aXUzLtufef1XBxSxRwxsQoSiksIYsD6-tp73bQaPGH1SybCvm71Q4MWerMPLvnnj_TF6MIZnrcDOdFckLDHBWNShEUTosp1Zgg4FNg9d8YKALbQ19wCLi9gWBz7sHuAI9DIhloJ4sOTHhF-Iubqn0SY_9AmTVEZt3T10-gJxmI2ltAXljOFsXr2fcfYnnerGwtlUj9S_86s5sN0RjKtWTGueZJt6qoyLRiSt-BXmp2vp97uvCWSqkQykZLl0u4xH2UTCEJMR_3t9UZFkP-7kvFdzokd9Z0NUCiHNa7QMHoVhbey6ny_NAO2sc.Qm_M0l55Tvyjc6ir.n31bIkf3AlL8gB3DBXAAnc3CHZn_cORnY6I.O0GA-GvOR_fBXCJjt2ha7Q"
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "ENVELOPE_MALFORMED"
+    }
+  }
+}

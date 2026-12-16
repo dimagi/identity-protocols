@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/inbox-command.v1.schema.json",
+  "title": "Inbox message: command",
+  "description": "PersonalID → vault: an admin or provisioning command (07 §6.2). The vault processes each command_id once and answers with one command_result. 'command' is a pattern, not a closed list, so any command whose wrapper (#/$defs/wrapper) is valid gets an answer. The vault answers 'rejected' with ARGS_INVALID when the rest fails: its command's args, or the issuer rule (#/$defs/authority). It answers a command it doesn't know (not in #/$defs/known_commands) the same way (P).",
+  "allOf": [
+    {"$ref": "#/$defs/wrapper"},
+    {"$ref": "#/$defs/authority"},
+    {
+      "if": {"properties": {"command": {"const": "create_vault"}}, "required": ["command"]},
+      "then": {"properties": {"args": {"$ref": "#/$defs/args_create_vault"}}}
+    },
+    {
+      "if": {"properties": {"command": {"const": "register_application"}}, "required": ["command"]},
+      "then": {"properties": {"args": {"$ref": "#/$defs/args_register_application"}}}
+    },
+    {
+      "if": {"properties": {"command": {"const": "delete_entry"}}, "required": ["command"]},
+      "then": {"properties": {"args": {"$ref": "#/$defs/args_delete_entry"}}}
+    },
+    {
+      "if": {"properties": {"command": {"const": "retire_transport_key"}}, "required": ["command"]},
+      "then": {"properties": {"args": {"$ref": "#/$defs/args_retire_transport_key"}}}
+    },
+    {
+      "if": {"properties": {"command": {"const": "register_model"}}, "required": ["command"]},
+      "then": {"properties": {"args": {"$ref": "#/$defs/args_register_model"}}}
+    }
+  ],
+  "$defs": {
+    "known_commands": {
+      "description": "The commands a version-1 vault knows. Each has an args_<name> here and a result_<name> in outbox-command-result.v1.",
+      "enum": ["create_vault", "register_application", "delete_entry", "retire_transport_key", "register_model"]
+    },
+    "authority": {
+      "description": "07 §6.2's 'Who may issue what': an identity_client (Connect) provisions only, so it may issue create_vault, register_application and a register_model that follows from one of them. A follow-on carries the issuer of the change that caused it. Everything else is personalid_admin's.",
+      "if": {
+        "properties": {"issued_by": {"properties": {"kind": {"const": "identity_client"}}, "required": ["kind"]}},
+        "required": ["issued_by"]
+      },
+      "then": {"properties": {"command": {"enum": ["create_vault", "register_application", "register_model"]}}}
+    },
+    "wrapper": {
+      "type": "object",
+      "properties": {
+        "ver": {"$ref": "common.schema.json#/$defs/ver1"},
+        "type": {"const": "command"},
+        "command_id": {
+          "description": "Unique; the vault processes each once (D47 item 10c).",
+          "$ref": "common.schema.json#/$defs/uuid4"
+        },
+        "command": {"$ref": "common.schema.json#/$defs/command_name"},
+        "issued_at": {"$ref": "common.schema.json#/$defs/timestamp"},
+        "issued_by": {
+          "description": "Who issued it, recorded by the vault log as 'who' (R8). Never a username.",
+          "type": "object",
+          "properties": {
+            "kind": {"enum": ["personalid_admin", "identity_client"]},
+            "ref": {
+              "description": "A PersonalID primary key as a decimal string (D50, review B1.2).",
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          "required": ["kind", "ref"]
+        },
+        "args": {"type": "object"}
+      },
+      "required": ["ver", "type", "command_id", "command", "issued_at", "issued_by", "args"]
+    },
+    "id_schemes": {
+      "type": "array",
+      "items": {"$ref": "common.schema.json#/$defs/scheme"},
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "args_create_vault": {
+      "description": "Create the vault's transport and at-rest keys; idempotent per vault_id. Replies transport_key_published, then command_result {kid}.",
+      "type": "object",
+      "properties": {
+        "vault_id": {"$ref": "common.schema.json#/$defs/vault_id"},
+        "applications": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "application_id": {"$ref": "common.schema.json#/$defs/application_id"},
+              "id_schemes": {"$ref": "#/$defs/id_schemes"}
+            },
+            "required": ["application_id", "id_schemes"]
+          }
+        }
+      },
+      "required": ["vault_id", "applications"]
+    },
+    "args_register_application": {
+      "description": "Record an Application on an existing vault (D37), for APPLICATION_MISMATCH and loop step 2. Replies command_result {}.",
+      "type": "object",
+      "properties": {
+        "vault_id": {"$ref": "common.schema.json#/$defs/vault_id"},
+        "application_id": {"$ref": "common.schema.json#/$defs/application_id"},
+        "id_schemes": {"$ref": "#/$defs/id_schemes"}
+      },
+      "required": ["vault_id", "application_id", "id_schemes"]
+    },
+    "args_delete_entry": {
+      "description": "An admin delete: as a delete action, but with no case check and not counted by the delete rate limit; undoable for 72 hours (D47 items 6, 10b). Replies command_result {tombstoned, pre_tombstoned}.",
+      "type": "object",
+      "properties": {
+        "vault_id": {"$ref": "common.schema.json#/$defs/vault_id"},
+        "application_id": {"$ref": "common.schema.json#/$defs/application_id"},
+        "vault_key": {"$ref": "common.schema.json#/$defs/composite_id"},
+        "reason": {"$ref": "common.schema.json#/$defs/delete_reason"}
+      },
+      "required": ["vault_id", "application_id", "vault_key", "reason"]
+    },
+    "args_retire_transport_key": {
+      "description": "After a compromise: refuse envelopes under kid received at or after retired_at (KEY_RETIRED), then publish t<n+1>. Replies transport_key_published and command_result {retired_kid, new_kid}.",
+      "type": "object",
+      "properties": {
+        "vault_id": {"$ref": "common.schema.json#/$defs/vault_id"},
+        "kid": {"$ref": "common.schema.json#/$defs/transport_kid"},
+        "retired_at": {
+          "description": "On PersonalID's clock.",
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      },
+      "required": ["vault_id", "kid", "retired_at"]
+    },
+    "args_register_model": {
+      "description": "D50 A5. The vault checks that model_config's UTF-8 bytes hash to the model_config role's sha256; that the text is strict JSON (no NaN or Infinity, no duplicate keys) with a finite default_threshold from -1 to 1 and a positive integer embedding_dim; and that model_sha256 recomputes from the three role hashes (05 §8). It stores the model's hash, default threshold, embedding size and config text. Any failure is MODEL_INVALID. Idempotent per vault and model_sha256. It never receives weights. Replies command_result {model_sha256, default_threshold}.",
+      "type": "object",
+      "properties": {
+        "vault_id": {"$ref": "common.schema.json#/$defs/vault_id"},
+        "model_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"},
+        "files": {
+          "description": "Exactly the three model roles, each once.",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": {"$ref": "common.schema.json#/$defs/model_role"},
+              "sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"}
+            },
+            "required": ["role", "sha256"]
+          },
+          "$ref": "common.schema.json#/$defs/model_role_files"
+        },
+        "model_config": {
+          "description": "The exact palm_model.json text.",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["vault_id", "model_sha256", "files", "model_config"]
+    }
+  }
+}

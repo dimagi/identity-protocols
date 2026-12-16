@@ -1,0 +1,19 @@
+{
+  "id": "records-verify-no-samples",
+  "kind": "pure",
+  "group": "records",
+  "description": "A verify record with no samples.",
+  "inputs": {
+    "operation": "check_record",
+    "type": "verify",
+    "record": "{\"ver\":1,\"modality\":\"palm\",\"strategy\":\"palm.verify.v1\",\"model\":{\"model_sha256\":\"d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b\",\"embedding_dim\":512,\"encoding\":\"f32le\"},\"samples\":[]}",
+    "header_model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+    "registered_embedding_dim": 512
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "RECORD_INVALID"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "header-consent-ref-on-verify",
+  "kind": "pure",
+  "group": "header-rules",
+  "description": "A consent_ref on a verify: CONSENT_REF_INVALID.",
+  "inputs": {
+    "operation": "check_context",
+    "header": {
+      "alg": "RSA-OAEP-256",
+      "enc": "A256GCM",
+      "kid": "vlt_test0vt0a00000000000000000:t1",
+      "typ": "identity-action",
+      "cty": "application/json",
+      "ver": 1,
+      "type": "verify",
+      "action_id": "uk-1-k3f9q2abcd-996a8d9a-7f68-4902-a057-ae0087eeddbe",
+      "application_id": "app_test0app0a0000000000000000",
+      "vault_key": "uk-1-m7wx4trs2e-a32d9a14-b771-4431-a702-454572b1b06e",
+      "context": {
+        "form_instance_id": "5e6e8ff3-3306-4921-91ad-c6de17c0de9f",
+        "case_id": "66e3c465-97cd-46fb-a9e4-925ba63c4bbd",
+        "created_at": "2027-01-15T08:55:00.000Z",
+        "consent_ref": "palm-consent-v1"
+      },
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+      "meta_sha256": "e4327ac73f51a866a8e4365e09a50773deb7017fcf3fbc36912fce23377c40ad",
+      "attachments": []
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "CONSENT_REF_INVALID"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "id": "config-strategies-named",
+  "kind": "pure",
+  "group": "config",
+  "description": "The Application names an enrolment and a verification strategy.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "config.v1",
+    "document": {
+      "config_ver": 1,
+      "application_id": "app_test0app0a0000000000000000",
+      "environment": "local",
+      "status": "on",
+      "vault": {
+        "vault_id": "vlt_test0vt0a00000000000000000"
+      },
+      "member": {
+        "uaid": "k3f9q2abcd",
+        "role": "worker",
+        "state": "active"
+      },
+      "id_schemes": [
+        "uk-1"
+      ],
+      "modalities": [
+        {
+          "type": "palm",
+          "actions": [
+            "enroll",
+            "verify"
+          ],
+          "mode": "async",
+          "hand": "either",
+          "enrol_strategy": "palm.enrol.operator.v1",
+          "verify_strategy": "palm.verify.v1"
+        }
+      ],
+      "encryption": {
+        "kid": "vlt_test0vt0a00000000000000000:t1",
+        "alg": "RSA-OAEP-256+A256GCM",
+        "public_key": "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAr27s2Olra3ZxampZtSyLPQaMobzI5QGZ4ubRkVA3GT4ZwIH3l2fQtGbLB3UVRh8lDgm4BgkYyoh6rHIFmpcv8-LQuw3Kur8NPaOTwzambrMJXdyewocft5Yqwvks9EpjbDAgxE51JzUwrkuh1Cobrp1VhtKYWqwmuQiKX0mUmfonatu7BUaVb7dxFiDKs9kOlrTWL18BNfSi0ewlBDWOfVe_rdvZWQKK2S9yrf4G6ksVAVcvFWoFR2mzhwr57ofTsqY0fFCOJUoyMIcrTjiA6uPkqkUxkHd_qUvkxlJytH9jrqk4QoDxbIusAxufkdWyK__pTHPeAIUHbGVVJe2LL-rXAG1EfZXmOif7fl-suLuacKwBIprvqzNCA0GerGuNQZKwLAsoRDuW4-NnRF0gm-w9JaokbcmjrA1pMrWd6RrQ9irbMPUwvmNxvYqw1y29LxEgz5zNXw4tUXYQ8NIN4rRs2eZhUyIkrHfTxfSahFagoq8azda7Ws0wmfKtPEulAgMBAAE",
+        "signature": null
+      },
+      "capture_app": {
+        "package": "com.dimagi.connectid.identity",
+        "cert_sha256": [
+          "2cd79d19ef0cdc48d7f6be90d773729ffae3978f1a450f087790236975f31363"
+        ],
+        "min_version_code": 3
+      },
+      "resources": [
+        {
+          "id": "res_test0res0a0000000000000000",
+          "name": "synthetic-test-bundle",
+          "version": "test-1",
+          "sha256": "915b5ab0e8d43db4904721d5bbf3d5d9741a408f34e836bbe4a0e89cf5aa5d3b",
+          "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+          "size": 1071,
+          "requires": {
+            "mediapipe": "1.1.1",
+            "min_identity_app_version_code": 3
+          }
+        }
+      ]
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "metadata-version-float",
+  "kind": "pure",
+  "group": "metadata",
+  "description": "'ver' written 1.0, not the integer token 1.",
+  "inputs": {
+    "operation": "check_metadata",
+    "type": "enroll",
+    "metadata": "eyJ2ZXIiOjEuMCwiY29tbWNhcmVfdmVyc2lvbiI6IjIuNjYuMCIsImlkZW50aXR5X2FwcF92ZXJzaW9uIjoiMC4xLjAtdGVzdCIsImRldmljZSI6eyJtYW51ZmFjdHVyZXIiOiJTeW50aGV0aWNDbyIsIm1vZGVsIjoiVGVzdCBEZXZpY2UgMSIsInNka19pbnQiOjMwLCJhYmkiOiJhcm02NC12OGEifSwibW9kZWxfc2hhMjU2IjoiZDBkM2MwZWYwNmJhODU5NWRkOTYzM2M1NGZiNzg2NjZmMThjMTI5YWMyYWVmNDQxOWYzYzFmNDM4YWJlZWExYiIsInN0cmF0ZWd5IjoicGFsbS5lbnJvbC52MSIsImhhbmRzIjpbImxlZnQiXSwiY2FwdHVyZXMiOlt7ImhhbmQiOiJsZWZ0IiwiYXR0ZW1wdHMiOjEsImNhcHR1cmVfbXMiOjIxMDAsImVuZ2FnZWRfbXMiOjE2MDAsInRvcmNoIjpmYWxzZSwib3V0bGluZV9yb3RhdGlvbiI6MCwib3V0bGluZV9zY2FsZSI6MS4wLCJoYW5kZWRuZXNzIjoiTGVmdCIsImhhbmRlZG5lc3Nfc2NvcmUiOjAuOTd9LHsiaGFuZCI6ImxlZnQiLCJhdHRlbXB0cyI6MiwiY2FwdHVyZV9tcyI6MjI3MywiZW5nYWdlZF9tcyI6MTY5NywidG9yY2giOmZhbHNlLCJvdXRsaW5lX3JvdGF0aW9uIjo5MCwib3V0bGluZV9zY2FsZSI6MS4wLCJoYW5kZWRuZXNzIjoiTGVmdCIsImhhbmRlZG5lc3Nfc2NvcmUiOjAuOTZ9LHsiaGFuZCI6ImxlZnQiLCJhdHRlbXB0cyI6MywiY2FwdHVyZV9tcyI6MjQ0NiwiZW5nYWdlZF9tcyI6MTc5NCwidG9yY2giOmZhbHNlLCJvdXRsaW5lX3JvdGF0aW9uIjoxODAsIm91dGxpbmVfc2NhbGUiOjEuMCwiaGFuZGVkbmVzcyI6IkxlZnQiLCJoYW5kZWRuZXNzX3Njb3JlIjowLjk1fSx7ImhhbmQiOiJsZWZ0IiwiYXR0ZW1wdHMiOjEsImNhcHR1cmVfbXMiOjI2MTksImVuZ2FnZWRfbXMiOjE4OTEsInRvcmNoIjpmYWxzZSwib3V0bGluZV9yb3RhdGlvbiI6MjcwLCJvdXRsaW5lX3NjYWxlIjoxLjAsImhhbmRlZG5lc3MiOiJMZWZ0IiwiaGFuZGVkbmVzc19zY29yZSI6MC45NH0seyJoYW5kIjoibGVmdCIsImF0dGVtcHRzIjoyLCJjYXB0dXJlX21zIjoyNzkyLCJlbmdhZ2VkX21zIjoxOTg4LCJ0b3JjaCI6ZmFsc2UsIm91dGxpbmVfcm90YXRpb24iOjAsIm91dGxpbmVfc2NhbGUiOjAuNzUsImhhbmRlZG5lc3MiOiJMZWZ0IiwiaGFuZGVkbmVzc19zY29yZSI6MC45M31dLCJzZWxmX2NvbnNpc3RlbmN5IjowLjgxfQ",
+    "header": {
+      "meta_sha256": "404cb59b37049ca9384c0a5346477ee09dfdcadc8d73866e2d538d5e44328f6d",
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "META_INVALID"
+    }
+  }
+}

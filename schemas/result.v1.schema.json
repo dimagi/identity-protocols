@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/result.v1.schema.json",
+  "title": "Action result, version 1",
+  "description": "The vault's result for one action (05 §6), carried in an outbox action_result and stored by PersonalID as received. Never contains templates, and never goes to a device. 'code' is checked against a pattern, not a closed list (D50, review B1.6). Readers ignore unknown fields. 'type' and 'vault_key' echo the header whenever the vault could parse it, and are null only when it couldn't (P).",
+  "type": "object",
+  "properties": {
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
+    "action_id": {"$ref": "common.schema.json#/$defs/composite_id"},
+    "type": {
+      "oneOf": [{"$ref": "common.schema.json#/$defs/action_type"}, {"type": "null"}]
+    },
+    "vault_key": {
+      "oneOf": [{"$ref": "common.schema.json#/$defs/composite_id"}, {"type": "null"}]
+    },
+    "status": {
+      "description": "ok; rejected, a definitive refusal with a code; error, a permanent failure after the vault's internal retries.",
+      "enum": ["ok", "rejected", "error"]
+    },
+    "code": {
+      "oneOf": [{"$ref": "common.schema.json#/$defs/code"}, {"type": "null"}]
+    },
+    "processed_at": {"$ref": "common.schema.json#/$defs/timestamp"},
+    "model_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"},
+    "enroll": {
+      "type": "object",
+      "properties": {
+        "hand": {"$ref": "common.schema.json#/$defs/hand"},
+        "templates_stored": {"type": "integer", "minimum": 1}
+      },
+      "required": ["hand", "templates_stored"]
+    },
+    "verify": {
+      "description": "How a score and a decision are reached belongs to the matcher (D48), not this protocol.",
+      "type": "object",
+      "properties": {
+        "decision": {"enum": ["match", "no_match"]},
+        "score": {"type": "number"},
+        "threshold": {
+          "description": "The threshold applied: the model's default from register_model, unless the Application overrides it (05 §6).",
+          "type": "number"
+        },
+        "pairs": {
+          "description": "Optional: the per-comparison scores the matcher computed. Each has at least a score; any other field is the matcher's. At most one per sample and template, so at most 32 × 32 (P; constants/limits.json).",
+          "type": "array",
+          "maxItems": 1024,
+          "items": {
+            "type": "object",
+            "properties": {"score": {"type": "number"}},
+            "required": ["score"]
+          }
+        }
+      },
+      "required": ["decision", "score", "threshold"]
+    },
+    "delete": {
+      "description": "The entry left matching at once; its key material is purged 72 hours later. A pre-tombstone gets the same result.",
+      "type": "object",
+      "properties": {"tombstoned": {"const": true}},
+      "required": ["tombstoned"]
+    }
+  },
+  "required": ["ver", "action_id", "type", "vault_key", "status", "code", "processed_at"],
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "ok"}}, "required": ["status"]},
+      "then": {
+        "properties": {
+          "code": {"type": "null"},
+          "type": {"$ref": "common.schema.json#/$defs/action_type"},
+          "vault_key": {"$ref": "common.schema.json#/$defs/composite_id"}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"status": {"const": "rejected"}}, "required": ["status"]},
+      "then": {"properties": {"code": {"$ref": "common.schema.json#/$defs/code"}}}
+    },
+    {
+      "if": {
+        "properties": {"status": {"const": "ok"}, "type": {"const": "enroll"}},
+        "required": ["status", "type"]
+      },
+      "then": {"required": ["enroll", "model_sha256"]}
+    },
+    {
+      "if": {
+        "properties": {"status": {"const": "ok"}, "type": {"const": "verify"}},
+        "required": ["status", "type"]
+      },
+      "then": {"required": ["verify", "model_sha256"]}
+    },
+    {
+      "if": {
+        "properties": {"status": {"const": "ok"}, "type": {"const": "delete"}},
+        "required": ["status", "type"]
+      },
+      "then": {"required": ["delete"]}
+    }
+  ]
+}

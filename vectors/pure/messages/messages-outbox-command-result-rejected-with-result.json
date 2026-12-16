@@ -1,0 +1,28 @@
+{
+  "id": "messages-outbox-command-result-rejected-with-result",
+  "kind": "pure",
+  "group": "messages",
+  "description": "A rejected command_result carrying a result object.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "outbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "command_result",
+      "command_id": "e5705311-c28c-4555-96b3-7e0475a64b35",
+      "command": "register_model",
+      "status": "rejected",
+      "code": "MODEL_INVALID",
+      "processed_at": "2027-01-15T09:02:00.000Z",
+      "result": {
+        "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+        "default_threshold": 0.5
+      }
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false
+    }
+  }
+}

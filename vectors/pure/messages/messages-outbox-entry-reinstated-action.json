@@ -1,0 +1,23 @@
+{
+  "id": "messages-outbox-entry-reinstated-action",
+  "kind": "pure",
+  "group": "messages",
+  "description": "An undo of a device delete, naming the delete's action_id.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "outbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "entry_reinstated",
+      "vault_id": "vlt_test0vt0a00000000000000000",
+      "vault_key": "uk-1-k3f9q2abcd-67d596f7-6a17-4471-816a-5e3e3c59745f",
+      "undone": "uk-1-k3f9q2abcd-f4221e9d-9a5d-4e39-9a42-e74038cae48e",
+      "occurred_at": "2027-01-15T09:02:00.000Z"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

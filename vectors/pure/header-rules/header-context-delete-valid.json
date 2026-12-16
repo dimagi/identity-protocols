@@ -1,0 +1,32 @@
+{
+  "id": "header-context-delete-valid",
+  "kind": "pure",
+  "group": "header-rules",
+  "description": "A valid delete context: no consent_ref.",
+  "inputs": {
+    "operation": "check_context",
+    "header": {
+      "alg": "RSA-OAEP-256",
+      "enc": "A256GCM",
+      "kid": "vlt_test0vt0a00000000000000000:t1",
+      "typ": "identity-action",
+      "cty": "application/json",
+      "ver": 1,
+      "type": "delete",
+      "action_id": "uk-1-k3f9q2abcd-544e1e5b-48b1-4cf7-8354-103d4025329e",
+      "application_id": "app_test0app0a0000000000000000",
+      "vault_key": "uk-1-m7wx4trs2e-091e47ac-655e-4525-bda0-25b0b1ad356b",
+      "context": {
+        "form_instance_id": "a4e7abf7-c8f1-4be7-b96c-bfd15a1d9b30",
+        "case_id": "ec9b908b-c404-404e-94a8-a257e2154f49",
+        "created_at": "2027-01-15T08:55:00.000Z"
+      },
+      "attachments": []
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

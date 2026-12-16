@@ -1,0 +1,20 @@
+{
+  "id": "ids-scheme-only",
+  "kind": "pure",
+  "group": "ids",
+  "description": "A scheme token with no body: step 1 fails.",
+  "inputs": {
+    "operation": "parse_id",
+    "id": "uk-1",
+    "id_schemes": [
+      "uk-1"
+    ]
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "ID_MALFORMED",
+      "step": 1
+    }
+  }
+}

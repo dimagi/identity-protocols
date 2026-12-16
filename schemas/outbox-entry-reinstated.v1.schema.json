@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/outbox-entry-reinstated.v1.schema.json",
+  "title": "Outbox message: entry_reinstated",
+  "description": "Vault → PersonalID: an operator undid a delete within its 72 hours (07 §6.3; D47 item 11). Applied once per undone ID.",
+  "type": "object",
+  "properties": {
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
+    "type": {"const": "entry_reinstated"},
+    "vault_id": {"$ref": "common.schema.json#/$defs/vault_id"},
+    "vault_key": {"$ref": "common.schema.json#/$defs/composite_id"},
+    "undone": {
+      "description": "The undone delete's action_id, or its delete_entry command_id.",
+      "anyOf": [
+        {"$ref": "common.schema.json#/$defs/composite_id"},
+        {"$ref": "common.schema.json#/$defs/uuid4"}
+      ]
+    },
+    "occurred_at": {"$ref": "common.schema.json#/$defs/timestamp"}
+  },
+  "required": ["ver", "type", "vault_id", "vault_key", "undone", "occurred_at"]
+}

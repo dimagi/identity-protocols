@@ -1,0 +1,34 @@
+{
+  "id": "header-precedence-missing-case-id-and-consent",
+  "kind": "pure",
+  "group": "header-rules",
+  "description": "An enrol with neither case_id nor consent_ref: CONTEXT_INVALID.",
+  "inputs": {
+    "operation": "check_context",
+    "header": {
+      "alg": "RSA-OAEP-256",
+      "enc": "A256GCM",
+      "kid": "vlt_test0vt0a00000000000000000:t1",
+      "typ": "identity-action",
+      "cty": "application/json",
+      "ver": 1,
+      "type": "enroll",
+      "action_id": "uk-1-k3f9q2abcd-88a3b619-f946-46bb-a569-8d2f2667b9d9",
+      "application_id": "app_test0app0a0000000000000000",
+      "vault_key": "uk-1-k3f9q2abcd-0a01f90a-7df2-41ee-88ce-f6d60ace83f1",
+      "context": {
+        "form_instance_id": "2f1345f1-0dd9-4083-a15f-3dfa667fb0aa",
+        "created_at": "2027-01-15T08:55:00.000Z"
+      },
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+      "meta_sha256": "f169b69e3396ba78f50f053cfc9c78ccadaa872da982043b733b8116c19f2538",
+      "attachments": []
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "CONTEXT_INVALID"
+    }
+  }
+}

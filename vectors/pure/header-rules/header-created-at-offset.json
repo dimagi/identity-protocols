@@ -1,0 +1,36 @@
+{
+  "id": "header-created-at-offset",
+  "kind": "pure",
+  "group": "header-rules",
+  "description": "created_at with '+00:00' instead of 'Z': CONTEXT_INVALID.",
+  "inputs": {
+    "operation": "check_context",
+    "header": {
+      "alg": "RSA-OAEP-256",
+      "enc": "A256GCM",
+      "kid": "vlt_test0vt0a00000000000000000:t1",
+      "typ": "identity-action",
+      "cty": "application/json",
+      "ver": 1,
+      "type": "enroll",
+      "action_id": "uk-1-k3f9q2abcd-ac358c91-8b97-4cc2-a78f-34f49f131f5c",
+      "application_id": "app_test0app0a0000000000000000",
+      "vault_key": "uk-1-k3f9q2abcd-70b412b0-1126-4825-a9bd-51ceeddf8b38",
+      "context": {
+        "form_instance_id": "16487b72-52a6-42d6-8e65-6cdf96ba3e2a",
+        "case_id": "37e10b5b-457c-45bf-817e-58c79a523e86",
+        "created_at": "2027-01-15T08:55:00.120+00:00",
+        "consent_ref": "palm-consent-v1"
+      },
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+      "meta_sha256": "7f0f5d1f14a092954f70ea42d92b3cfd177e2928d2708db780df534dac118d16",
+      "attachments": []
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "CONTEXT_INVALID"
+    }
+  }
+}

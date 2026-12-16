@@ -1,0 +1,33 @@
+{
+  "id": "messages-inbox-command-register-application",
+  "kind": "pure",
+  "group": "messages",
+  "description": "An inbox register_application command, issued by identity_client.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "inbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "command",
+      "command_id": "3aefc536-8b65-42b5-8084-936f23df0984",
+      "command": "register_application",
+      "issued_at": "2027-01-15T09:01:00.000Z",
+      "issued_by": {
+        "kind": "identity_client",
+        "ref": "7"
+      },
+      "args": {
+        "vault_id": "vlt_test0vt0a00000000000000000",
+        "application_id": "app_test0app0b0000000000000000",
+        "id_schemes": [
+          "uk-1"
+        ]
+      }
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

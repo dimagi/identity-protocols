@@ -1,0 +1,21 @@
+{
+  "id": "metadata-missing",
+  "kind": "pure",
+  "group": "metadata",
+  "description": "An enrol submitted without its metadata document.",
+  "inputs": {
+    "operation": "check_metadata",
+    "type": "enroll",
+    "metadata": null,
+    "header": {
+      "meta_sha256": "78a84f317eeb4cf793c6c769c64b5b3cbfa7624db794673c89ddb33743c73a3d",
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "META_MISSING"
+    }
+  }
+}

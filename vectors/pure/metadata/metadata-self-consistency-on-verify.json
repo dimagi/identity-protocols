@@ -1,0 +1,21 @@
+{
+  "id": "metadata-self-consistency-on-verify",
+  "kind": "pure",
+  "group": "metadata",
+  "description": "self_consistency on a verify document.",
+  "inputs": {
+    "operation": "check_metadata",
+    "type": "verify",
+    "metadata": "eyJ2ZXIiOjEsImNvbW1jYXJlX3ZlcnNpb24iOiIyLjY2LjAiLCJpZGVudGl0eV9hcHBfdmVyc2lvbiI6IjAuMS4wLXRlc3QiLCJkZXZpY2UiOnsibWFudWZhY3R1cmVyIjoiU3ludGhldGljQ28iLCJtb2RlbCI6IlRlc3QgRGV2aWNlIDEiLCJzZGtfaW50IjozMCwiYWJpIjoiYXJtNjQtdjhhIn0sIm1vZGVsX3NoYTI1NiI6ImQwZDNjMGVmMDZiYTg1OTVkZDk2MzNjNTRmYjc4NjY2ZjE4YzEyOWFjMmFlZjQ0MTlmM2MxZjQzOGFiZWVhMWIiLCJzdHJhdGVneSI6InBhbG0udmVyaWZ5LnYxIiwiaGFuZHMiOlsibGVmdCJdLCJjYXB0dXJlcyI6W3siaGFuZCI6ImxlZnQiLCJhdHRlbXB0cyI6MSwiY2FwdHVyZV9tcyI6MjEwMCwiZW5nYWdlZF9tcyI6MTYwMCwidG9yY2giOmZhbHNlLCJvdXRsaW5lX3JvdGF0aW9uIjpudWxsLCJvdXRsaW5lX3NjYWxlIjpudWxsLCJoYW5kZWRuZXNzIjoiTGVmdCIsImhhbmRlZG5lc3Nfc2NvcmUiOjAuOTd9LHsiaGFuZCI6ImxlZnQiLCJhdHRlbXB0cyI6MiwiY2FwdHVyZV9tcyI6MjI3MywiZW5nYWdlZF9tcyI6MTY5NywidG9yY2giOmZhbHNlLCJvdXRsaW5lX3JvdGF0aW9uIjpudWxsLCJvdXRsaW5lX3NjYWxlIjpudWxsLCJoYW5kZWRuZXNzIjoiTGVmdCIsImhhbmRlZG5lc3Nfc2NvcmUiOjAuOTZ9XSwic2VsZl9jb25zaXN0ZW5jeSI6MC44fQ",
+    "header": {
+      "meta_sha256": "21f0d88b9077cad71e44cbb3c1a8e88ba99c7a45abf39909c822a3624180b08d",
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "META_INVALID"
+    }
+  }
+}

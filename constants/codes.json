@@ -1,0 +1,99 @@
+{
+  "description": "Every code the version-1 protocol names. Wire codes are checked by pattern, not by this list (05 §6; D50, review B1.6), so a reader must accept an unlisted code that matches the pattern.",
+  "code_pattern": "^[A-Z][A-Z0-9_]{0,39}$",
+  "submission": {
+    "description": "Raised by PersonalID in the HTTP response of POST identity/actions/ (05 §7.1, 07 §3.3). 'flagged' codes are forwarded to the vault as flag notices.",
+    "codes": [
+      {"code": "DUPLICATE", "http": 200, "flagged": false},
+      {"code": "ENVELOPE_MALFORMED", "http": 400, "flagged": false},
+      {"code": "UNSUPPORTED_VERSION", "http": 400, "flagged": false},
+      {"code": "UNSUPPORTED_TYPE", "http": 400, "flagged": false},
+      {"code": "ATTACHMENTS_NOT_SUPPORTED", "http": 400, "flagged": false},
+      {"code": "REQUEST_TOO_LARGE", "http": 413, "flagged": false},
+      {"code": "ENVELOPE_TOO_LARGE", "http": 413, "flagged": false},
+      {"code": "ID_MALFORMED", "http": 400, "flagged": false},
+      {"code": "ID_SCHEME_UNKNOWN", "http": 400, "flagged": false},
+      {"code": "CONTEXT_INVALID", "http": 400, "flagged": false},
+      {"code": "CONSENT_REF_INVALID", "http": 400, "flagged": false},
+      {"code": "META_MISSING", "http": 400, "flagged": false},
+      {"code": "META_INVALID", "http": 400, "flagged": false},
+      {"code": "META_MISMATCH", "http": 400, "flagged": true},
+      {"code": "META_TOO_LARGE", "http": 413, "flagged": false},
+      {"code": "ID_NOT_OWNED", "http": 403, "flagged": true},
+      {"code": "APPLICATION_UNAVAILABLE", "http": 403, "flagged": false},
+      {"code": "ID_COLLISION", "http": 409, "flagged": true},
+      {"code": "KEY_UNKNOWN", "http": 409, "flagged": false},
+      {"code": "VAULT_UNAVAILABLE", "http": 503, "flagged": false}
+    ]
+  },
+  "processing": {
+    "description": "Raised by the vault in an action result (05 §7.2).",
+    "codes": [
+      {"code": "DECRYPT_FAILED", "flagged": true},
+      {"code": "APPLICATION_MISMATCH", "flagged": true},
+      {"code": "RECORD_INVALID", "flagged": false},
+      {"code": "KEY_RETIRED", "flagged": false},
+      {"code": "VAULT_KEY_EXISTS", "flagged": true},
+      {"code": "ENTRY_WITHDRAWN", "flagged": false},
+      {"code": "ENROLMENT_NOT_RECEIVED", "flagged": false},
+      {"code": "RATE_LIMITED", "flagged": true},
+      {"code": "HAND_MISMATCH", "flagged": false},
+      {"code": "MODEL_MISMATCH", "flagged": false},
+      {"code": "MODEL_NOT_REGISTERED", "flagged": false},
+      {"code": "CASE_MISMATCH", "flagged": true},
+      {"code": "VAULT_REMOVED", "flagged": false}
+    ]
+  },
+  "vault_recheck": {
+    "description": "Also raised by the vault in an action result, from its own re-check of the header and IDs (05 §6). Each is flagged as it is at submission (P: 05 §6 doesn't say).",
+    "codes": [
+      {"code": "ENVELOPE_MALFORMED", "flagged": false},
+      {"code": "UNSUPPORTED_VERSION", "flagged": false},
+      {"code": "UNSUPPORTED_TYPE", "flagged": false},
+      {"code": "ATTACHMENTS_NOT_SUPPORTED", "flagged": false},
+      {"code": "ID_MALFORMED", "flagged": false},
+      {"code": "ID_SCHEME_UNKNOWN", "flagged": false},
+      {"code": "ID_NOT_OWNED", "flagged": true},
+      {"code": "CONTEXT_INVALID", "flagged": false},
+      {"code": "CONSENT_REF_INVALID", "flagged": false}
+    ]
+  },
+  "vault_inbox": {
+    "description": "Raised by the vault in an action result when an inbox action disagrees with its own envelope: its action_id isn't the header's, or its envelope_sha256 isn't the envelope's (P: 07 §6.2 says the vault checks both but names no code). The result carries the message's action_id. Flagged, since only a PersonalID bug or a forged message causes it.",
+    "codes": [
+      {"code": "ACTION_ID_MISMATCH", "flagged": true},
+      {"code": "ENVELOPE_SHA256_MISMATCH", "flagged": true}
+    ]
+  },
+  "command": {
+    "description": "A command_result's code on 'rejected' (07 §6.2; P). ARGS_INVALID also answers a command name the vault doesn't know (P), and a command its issuer may not send (07 §6.2's 'Who may issue what').",
+    "codes": [
+      {"code": "VAULT_UNKNOWN"},
+      {"code": "APPLICATION_UNKNOWN"},
+      {"code": "ARGS_INVALID"},
+      {"code": "KEY_UNKNOWN"},
+      {"code": "MODEL_INVALID"}
+    ]
+  },
+  "bundle": {
+    "description": "Outcomes of verifying a model bundle on a device (05 §8 steps 1-4; 06 §6). Library-level names for the manifest vectors, not wire codes (P).",
+    "codes": [
+      {"code": "BUNDLE_SHA256_MISMATCH"},
+      {"code": "MANIFEST_INVALID"},
+      {"code": "FILE_MISSING"},
+      {"code": "FILE_SHA256_MISMATCH"},
+      {"code": "FILE_SIZE_MISMATCH"},
+      {"code": "MODEL_SHA256_MISMATCH"},
+      {"code": "REQUIRES_UNMET"}
+    ]
+  },
+  "message": {
+    "description": "Outcomes of the check_message operation, which adds to a queue message's schema the cross-field rules a schema can't state (07 §6.2-§6.4). Library-level names, not wire codes (P), except that the vault answers the two inbox mismatches with the vault_inbox codes of the same names.",
+    "codes": [
+      {"code": "MESSAGE_INVALID"},
+      {"code": "ACTION_ID_MISMATCH"},
+      {"code": "ENVELOPE_SHA256_MISMATCH"},
+      {"code": "KID_VAULT_MISMATCH"}
+    ]
+  }
+}

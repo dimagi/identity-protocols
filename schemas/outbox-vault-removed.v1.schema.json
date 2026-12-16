@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/outbox-vault-removed.v1.schema.json",
+  "title": "Outbox message: vault_removed",
+  "description": "Vault → PersonalID: the vault was removed by hand (07 §6.3, V1e). PersonalID marks it removed; uploads then get APPLICATION_UNAVAILABLE. Applied once per vault_id.",
+  "type": "object",
+  "properties": {
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
+    "type": {"const": "vault_removed"},
+    "vault_id": {"$ref": "common.schema.json#/$defs/vault_id"},
+    "removed_at": {"$ref": "common.schema.json#/$defs/timestamp"}
+  },
+  "required": ["ver", "type", "vault_id", "removed_at"]
+}

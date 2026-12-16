@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/envelope-header.v1.schema.json",
+  "title": "Envelope protected header, version 1",
+  "description": "The JWE protected header of an identity action (05 §2): an allow-list with a closed 'context'. The header is valid when every stage in 'allOf' passes. To get a code, validate against the stages in 'allOf' order: the first that fails gives its 'x-code'. Stages marked 'x-step': 6 are 07 §3.3's step 6 (the parse_header operation); those marked 10 are its step 10 (check_context), which PersonalID runs after the ID loop (step 9). A schema can't see duplicate JSON keys, NaN or a non-canonical number; the parser refuses those first (ENVELOPE_MALFORMED). 'action_id' and 'vault_key' are only strings here: the ID loop checks them (05 §1.3, D5a). schemas/README.md gives the full mapping.",
+  "allOf": [
+    {"$ref": "#/$defs/structure"},
+    {"$ref": "#/$defs/version"},
+    {"$ref": "#/$defs/type"},
+    {"$ref": "#/$defs/attachments"},
+    {"$ref": "#/$defs/per_type"},
+    {"$ref": "#/$defs/context_values"},
+    {"$ref": "#/$defs/consent"}
+  ],
+  "$defs": {
+    "structure": {
+      "x-code": "ENVELOPE_MALFORMED",
+      "x-step": 6,
+      "description": "An object with exactly the listed parameters, all the required ones present, the fixed values right, and 'kid' and 'application_id' in their formats (P: 05 names no code for a malformed kid or application_id). 'context' is an object.",
+      "type": "object",
+      "properties": {
+        "alg": {"const": "RSA-OAEP-256"},
+        "enc": {"const": "A256GCM"},
+        "kid": {
+          "description": "Transport key ID from the Application config (05 §5). An unknown but well-formed kid is KEY_UNKNOWN, by lookup.",
+          "$ref": "common.schema.json#/$defs/transport_kid"
+        },
+        "typ": {"const": "identity-action"},
+        "cty": {"const": "application/json"},
+        "ver": true,
+        "type": true,
+        "action_id": {"type": "string"},
+        "application_id": {
+          "description": "An unknown but well-formed one is APPLICATION_UNAVAILABLE at PersonalID and APPLICATION_MISMATCH at the vault, by lookup.",
+          "$ref": "common.schema.json#/$defs/application_id"
+        },
+        "vault_key": {"type": "string"},
+        "context": {"type": "object"},
+        "model_sha256": true,
+        "meta_sha256": true,
+        "attachments": {"type": "array"}
+      },
+      "required": [
+        "alg", "enc", "kid", "typ", "cty", "ver", "type", "action_id", "application_id", "vault_key",
+        "context", "attachments"
+      ],
+      "additionalProperties": false
+    },
+    "version": {
+      "x-code": "UNSUPPORTED_VERSION",
+      "x-step": 6,
+      "description": "Protocol version 1, the integer token 1. Any other value, including \"1\" or 1.0, is UNSUPPORTED_VERSION (P).",
+      "properties": {"ver": {"$ref": "common.schema.json#/$defs/ver1"}}
+    },
+    "type": {
+      "x-code": "UNSUPPORTED_TYPE",
+      "x-step": 6,
+      "properties": {"type": {"$ref": "common.schema.json#/$defs/action_type"}}
+    },
+    "attachments": {
+      "x-code": "ATTACHMENTS_NOT_SUPPORTED",
+      "x-step": 6,
+      "description": "Reserved (D8). MUST be [] in version 1.",
+      "properties": {"attachments": {"maxItems": 0}}
+    },
+    "per_type": {
+      "x-code": "ENVELOPE_MALFORMED",
+      "x-step": 6,
+      "description": "05 §2's per-type rules that step 6 checks: model_sha256 and meta_sha256 present on enrol and verify (64 lowercase hex), absent on delete; 'context' closed (D50, review B1.4).",
+      "properties": {
+        "model_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"},
+        "meta_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"},
+        "context": {
+          "propertyNames": {"enum": ["form_instance_id", "case_id", "created_at", "consent_ref"]}
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"type": {"enum": ["enroll", "verify"]}}, "required": ["type"]},
+          "then": {"required": ["model_sha256", "meta_sha256"]}
+        },
+        {
+          "if": {"properties": {"type": {"const": "delete"}}, "required": ["type"]},
+          "then": {"not": {"anyOf": [{"required": ["model_sha256"]}, {"required": ["meta_sha256"]}]}}
+        }
+      ]
+    },
+    "context_values": {
+      "x-code": "CONTEXT_INVALID",
+      "x-step": 10,
+      "description": "form_instance_id, case_id and created_at, each present and well formed. A missing one is CONTEXT_INVALID too (P: 05 and 07 name no code for it).",
+      "properties": {
+        "context": {
+          "properties": {
+            "form_instance_id": {
+              "description": "A lowercase UUID, from meta/instanceID.",
+              "$ref": "common.schema.json#/$defs/uuid_lower"
+            },
+            "case_id": {"$ref": "common.schema.json#/$defs/case_id"},
+            "created_at": {
+              "description": "Device time.",
+              "$ref": "common.schema.json#/$defs/timestamp"
+            }
+          },
+          "required": ["form_instance_id", "case_id", "created_at"]
+        }
+      }
+    },
+    "consent": {
+      "x-code": "CONSENT_REF_INVALID",
+      "x-step": 10,
+      "description": "consent_ref: required and well formed on enrol (R7), absent on verify and delete.",
+      "allOf": [
+        {
+          "if": {"properties": {"type": {"const": "enroll"}}, "required": ["type"]},
+          "then": {
+            "properties": {
+              "context": {
+                "properties": {"consent_ref": {"$ref": "common.schema.json#/$defs/consent_ref"}},
+                "required": ["consent_ref"]
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"type": {"enum": ["verify", "delete"]}}, "required": ["type"]},
+          "then": {"properties": {"context": {"not": {"required": ["consent_ref"]}}}}
+        }
+      ]
+    }
+  }
+}

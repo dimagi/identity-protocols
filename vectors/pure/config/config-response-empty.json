@@ -1,0 +1,18 @@
+{
+  "id": "config-response-empty",
+  "kind": "pure",
+  "group": "config",
+  "description": "No memberships: an empty list.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "config-response.v1",
+    "document": {
+      "applications": []
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

@@ -1,0 +1,23 @@
+[project]
+name = "identity-protocols"
+version = "0.1.0"
+description = "Wire formats, JSON Schemas and test vectors for PersonalID Identity Services"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "cryptography>=44",
+    "jsonschema>=4.23",
+    "pytest>=8",
+    "referencing>=0.35",
+]
+
+[tool.uv]
+# PR1a ships schemas, constants and vectors only. PR1b adds the Python package.
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

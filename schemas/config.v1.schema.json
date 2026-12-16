@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/config.v1.schema.json",
+  "title": "Application config, config_ver 1",
+  "description": "One Application's config, as served by GET identity/applications/ (07 §3.2) and stored by CommCare as exact text (06 §7). Not an allow-list: readers ignore unknown fields. Values a later PersonalID may extend (actions, mode, modality) are patterns, not closed lists. A config_ver above 1 is unusable until CommCare updates (06 §7.1).",
+  "type": "object",
+  "properties": {
+    "config_ver": {"type": "integer", "const": 1},
+    "application_id": {"$ref": "common.schema.json#/$defs/application_id"},
+    "environment": {
+      "description": "The vault account the Application's vault lives in (07 §2.2).",
+      "enum": ["production", "staging", "local"]
+    },
+    "status": {
+      "description": "'removed' if the vault is removed; else the Application's. Only 'on' lets CommCare offer callouts; 'draining' still accepts uploads (07 §3.2).",
+      "enum": ["on", "draining", "off", "removed"]
+    },
+    "vault": {
+      "type": "object",
+      "properties": {"vault_id": {"$ref": "common.schema.json#/$defs/vault_id"}},
+      "required": ["vault_id"]
+    },
+    "member": {
+      "type": "object",
+      "properties": {
+        "uaid": {"$ref": "common.schema.json#/$defs/uaid"},
+        "role": {"enum": ["worker"]},
+        "state": {
+          "description": "'revoked' within the 14-day grace: callouts unavailable, uploads still accepted.",
+          "enum": ["active", "revoked"]
+        }
+      },
+      "required": ["uaid", "role", "state"]
+    },
+    "id_schemes": {
+      "type": "array",
+      "items": {"$ref": "common.schema.json#/$defs/scheme"},
+      "uniqueItems": true
+    },
+    "modalities": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/modality"}
+    },
+    "encryption": {
+      "description": "The vault's one unretired transport key, or null while a retired key awaits its replacement (callouts unavailable).",
+      "oneOf": [{"type": "null"}, {"$ref": "#/$defs/encryption"}]
+    },
+    "capture_app": {
+      "type": "object",
+      "properties": {
+        "package": {"type": "string", "minLength": 1},
+        "cert_sha256": {
+          "type": "array",
+          "items": {"$ref": "common.schema.json#/$defs/sha256_hex"},
+          "minItems": 1
+        },
+        "min_version_code": {"type": "integer", "minimum": 1}
+      },
+      "required": ["package", "cert_sha256", "min_version_code"]
+    },
+    "resources": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/resource"}
+    }
+  },
+  "required": [
+    "config_ver", "application_id", "environment", "status", "vault", "member", "id_schemes",
+    "modalities", "encryption", "capture_app", "resources"
+  ],
+  "$defs": {
+    "modality": {
+      "description": "The Application's capture values for one modality (07 §3.2, OPS6). No thresholds: devices don't match.",
+      "type": "object",
+      "properties": {
+        "type": {"$ref": "common.schema.json#/$defs/modality"},
+        "actions": {
+          "description": "Which callouts CommCare offers, such as 'enroll' and 'verify'.",
+          "type": "array",
+          "items": {"type": "string", "pattern": "^[a-z][a-z_]{0,31}$"},
+          "uniqueItems": true
+        },
+        "mode": {
+          "description": "'async' in the PoC.",
+          "type": "string",
+          "pattern": "^[a-z][a-z_]{0,31}$"
+        },
+        "hand": {
+          "description": "Which palm is allowed; with 'either' the worker picks at enrolment unless the enrol form fixes it (06 §2.3, D49).",
+          "enum": ["left", "right", "either"]
+        },
+        "enrol_strategy": {
+          "description": "Absent or null means the identity app's built-in strategy.",
+          "oneOf": [{"type": "null"}, {"$ref": "common.schema.json#/$defs/strategy_id"}]
+        },
+        "verify_strategy": {
+          "description": "Absent or null means the identity app's built-in strategy.",
+          "oneOf": [{"type": "null"}, {"$ref": "common.schema.json#/$defs/strategy_id"}]
+        }
+      },
+      "required": ["type", "actions", "mode", "hand"]
+    },
+    "encryption": {
+      "type": "object",
+      "properties": {
+        "kid": {"$ref": "common.schema.json#/$defs/transport_kid"},
+        "alg": {
+          "description": "The constant RSA-OAEP-256+A256GCM: the envelope's alg and enc (05 §2), never TransportKey.alg (07 §3.2, review B2.5).",
+          "const": "RSA-OAEP-256+A256GCM"
+        },
+        "public_key": {
+          "description": "SubjectPublicKeyInfo DER, base64url (05 §5).",
+          "$ref": "common.schema.json#/$defs/base64url_nonempty"
+        },
+        "signature": {
+          "description": "Reserved (D46). null until signed transport keys are built; readers MUST accept null and any JSON value, and pass it on verbatim (06 §7.2)."
+        }
+      },
+      "required": ["kid", "alg", "public_key", "signature"]
+    },
+    "resource": {
+      "type": "object",
+      "properties": {
+        "id": {"$ref": "common.schema.json#/$defs/resource_id"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 64},
+        "version": {"type": "string", "minLength": 1, "maxLength": 64},
+        "sha256": {
+          "description": "bundle_sha256, for download integrity only (05 §8).",
+          "$ref": "common.schema.json#/$defs/sha256_hex"
+        },
+        "model_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"},
+        "size": {
+          "description": "The total of the bundle's files.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "requires": {"$ref": "manifest.v1.schema.json#/properties/requires"}
+      },
+      "required": ["id", "name", "version", "sha256", "model_sha256", "size", "requires"]
+    }
+  }
+}

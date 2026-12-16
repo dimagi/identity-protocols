@@ -1,0 +1,36 @@
+{
+  "id": "header-case-id-trailing-newline",
+  "kind": "pure",
+  "group": "header-rules",
+  "description": "A case_id ending in a newline: CONTEXT_INVALID. Catches a pattern '$' that matches before a final newline.",
+  "inputs": {
+    "operation": "check_context",
+    "header": {
+      "alg": "RSA-OAEP-256",
+      "enc": "A256GCM",
+      "kid": "vlt_test0vt0a00000000000000000:t1",
+      "typ": "identity-action",
+      "cty": "application/json",
+      "ver": 1,
+      "type": "enroll",
+      "action_id": "uk-1-k3f9q2abcd-95c0ee23-65f8-43ed-ba5d-1058d8562e94",
+      "application_id": "app_test0app0a0000000000000000",
+      "vault_key": "uk-1-k3f9q2abcd-55fca311-2d77-46ed-84ea-8f15974496ae",
+      "context": {
+        "form_instance_id": "3f3978ed-d668-4b3b-8ed0-51de1fce3a96",
+        "case_id": "case-0001\n",
+        "created_at": "2027-01-15T08:55:00.000Z",
+        "consent_ref": "palm-consent-v1"
+      },
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+      "meta_sha256": "8de0111bc70c1cd80d1133e164ca40470bc80cfbf304cacb81072174632c40b7",
+      "attachments": []
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "CONTEXT_INVALID"
+    }
+  }
+}

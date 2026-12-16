@@ -1,0 +1,35 @@
+{
+  "id": "header-case-id-64",
+  "kind": "pure",
+  "group": "header-rules",
+  "description": "A case_id of 64 characters: valid.",
+  "inputs": {
+    "operation": "check_context",
+    "header": {
+      "alg": "RSA-OAEP-256",
+      "enc": "A256GCM",
+      "kid": "vlt_test0vt0a00000000000000000:t1",
+      "typ": "identity-action",
+      "cty": "application/json",
+      "ver": 1,
+      "type": "enroll",
+      "action_id": "uk-1-k3f9q2abcd-ec2571c6-1790-443f-b558-eb86d58022f5",
+      "application_id": "app_test0app0a0000000000000000",
+      "vault_key": "uk-1-k3f9q2abcd-3fc0e979-798b-4c62-b299-321b9fae8e1f",
+      "context": {
+        "form_instance_id": "fd28c4ea-3c0e-40ef-b18b-05941f68d3de",
+        "case_id": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "created_at": "2027-01-15T08:55:00.000Z",
+        "consent_ref": "palm-consent-v1"
+      },
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+      "meta_sha256": "c6d31c57e75a76a0bd73659be53fd576e02c2a55fbbca51852877c297f018bea",
+      "attachments": []
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

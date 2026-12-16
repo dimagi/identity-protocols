@@ -1,0 +1,18 @@
+{
+  "id": "records-delete-with-note",
+  "kind": "pure",
+  "group": "records",
+  "description": "A delete record with a 200-character note.",
+  "inputs": {
+    "operation": "check_record",
+    "type": "delete",
+    "record": "{\"ver\":1,\"reason\":\"other\",\"note\":\"nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\"}",
+    "header_model_sha256": null,
+    "registered_embedding_dim": null
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "messages-outbox-command-result-rejected",
+  "kind": "pure",
+  "group": "messages",
+  "description": "register_model rejected with MODEL_INVALID; result is null.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "outbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "command_result",
+      "command_id": "e5705311-c28c-4555-96b3-7e0475a64b35",
+      "command": "register_model",
+      "status": "rejected",
+      "code": "MODEL_INVALID",
+      "processed_at": "2027-01-15T09:02:00.000Z",
+      "result": null
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

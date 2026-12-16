@@ -1,0 +1,20 @@
+{
+  "id": "ids-uuid-version-1",
+  "kind": "pure",
+  "group": "ids",
+  "description": "The UUID's version nibble is 1, not 4 (step 3).",
+  "inputs": {
+    "operation": "parse_id",
+    "id": "uk-1-k3f9q2abcd-1b4e28ba-2fa1-11d2-883f-0016d3cca427",
+    "id_schemes": [
+      "uk-1"
+    ]
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "ID_MALFORMED",
+      "step": 3
+    }
+  }
+}

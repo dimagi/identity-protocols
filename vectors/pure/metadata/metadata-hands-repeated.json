@@ -1,0 +1,21 @@
+{
+  "id": "metadata-hands-repeated",
+  "kind": "pure",
+  "group": "metadata",
+  "description": "hands ['left', 'left'] on a verify: values are unique.",
+  "inputs": {
+    "operation": "check_metadata",
+    "type": "verify",
+    "metadata": "eyJ2ZXIiOjEsImNvbW1jYXJlX3ZlcnNpb24iOiIyLjY2LjAiLCJpZGVudGl0eV9hcHBfdmVyc2lvbiI6IjAuMS4wLXRlc3QiLCJkZXZpY2UiOnsibWFudWZhY3R1cmVyIjoiU3ludGhldGljQ28iLCJtb2RlbCI6IlRlc3QgRGV2aWNlIDEiLCJzZGtfaW50IjozMCwiYWJpIjoiYXJtNjQtdjhhIn0sIm1vZGVsX3NoYTI1NiI6ImQwZDNjMGVmMDZiYTg1OTVkZDk2MzNjNTRmYjc4NjY2ZjE4YzEyOWFjMmFlZjQ0MTlmM2MxZjQzOGFiZWVhMWIiLCJzdHJhdGVneSI6InBhbG0udmVyaWZ5LnYxIiwiaGFuZHMiOlsibGVmdCIsImxlZnQiXSwiY2FwdHVyZXMiOlt7ImhhbmQiOiJsZWZ0IiwiYXR0ZW1wdHMiOjEsImNhcHR1cmVfbXMiOjIxMDAsImVuZ2FnZWRfbXMiOjE2MDAsInRvcmNoIjpmYWxzZSwib3V0bGluZV9yb3RhdGlvbiI6bnVsbCwib3V0bGluZV9zY2FsZSI6bnVsbCwiaGFuZGVkbmVzcyI6IkxlZnQiLCJoYW5kZWRuZXNzX3Njb3JlIjowLjk3fSx7ImhhbmQiOiJsZWZ0IiwiYXR0ZW1wdHMiOjIsImNhcHR1cmVfbXMiOjIyNzMsImVuZ2FnZWRfbXMiOjE2OTcsInRvcmNoIjpmYWxzZSwib3V0bGluZV9yb3RhdGlvbiI6bnVsbCwib3V0bGluZV9zY2FsZSI6bnVsbCwiaGFuZGVkbmVzcyI6IkxlZnQiLCJoYW5kZWRuZXNzX3Njb3JlIjowLjk2fV19",
+    "header": {
+      "meta_sha256": "3058bfa525d1a69614867683a4d43486789181962b7379b7ea41f30fe600bda9",
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "META_INVALID"
+    }
+  }
+}

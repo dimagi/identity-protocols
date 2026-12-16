@@ -1,0 +1,24 @@
+{
+  "id": "results-error-with-code",
+  "kind": "pure",
+  "group": "results",
+  "description": "status error with a code.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "result.v1",
+    "document": {
+      "ver": 1,
+      "action_id": "uk-1-k3f9q2abcd-f7ee9834-96cf-43d7-be7b-fb1a451d5aed",
+      "type": "enroll",
+      "vault_key": "uk-1-k3f9q2abcd-88f7a60e-221b-414c-ace4-e05ed9cd7f65",
+      "status": "error",
+      "code": "INTERNAL_ERROR",
+      "processed_at": "2027-01-15T09:03:00.000Z"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/record-enroll.v1.schema.json",
+  "title": "Sealed enrol record, version 1",
+  "description": "The JWE plaintext of an enroll action (05 §3.1). One hand per record (D48). Readers ignore unknown fields. Beyond this schema the vault checks, all as RECORD_INVALID: each template's vector decodes to model.embedding_dim values in model.encoding; each is L2-normalised, |‖v‖ − 1| < 1e-3 (constants/limits.json); model.model_sha256 equals the header's; model.embedding_dim equals the registered model's (05 §3.1, §8); and the modality's matcher accepts the strategy.",
+  "type": "object",
+  "properties": {
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
+    "modality": {"$ref": "common.schema.json#/$defs/modality"},
+    "hand": {
+      "description": "Every template is of this hand; the identity app enforces it at capture (D49).",
+      "$ref": "common.schema.json#/$defs/hand"
+    },
+    "strategy": {
+      "description": "The enrolment strategy the identity app used (05 §3.1).",
+      "$ref": "common.schema.json#/$defs/strategy_id"
+    },
+    "model": {"$ref": "#/$defs/model"},
+    "templates": {
+      "description": "1 to 32 (05 §3.1; constants/limits.json).",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "properties": {
+          "pose": {"$ref": "#/$defs/pose"},
+          "vector": {
+            "description": "base64url of embedding_dim values in the model's encoding (f32le: little-endian float32).",
+            "$ref": "common.schema.json#/$defs/base64url_nonempty"
+          }
+        },
+        "required": ["pose", "vector"]
+      }
+    }
+  },
+  "required": ["ver", "modality", "hand", "strategy", "model", "templates"],
+  "$defs": {
+    "model": {
+      "type": "object",
+      "properties": {
+        "model_sha256": {
+          "description": "Must equal the header's model_sha256 (05 §2).",
+          "$ref": "common.schema.json#/$defs/sha256_hex"
+        },
+        "embedding_dim": {
+          "description": "Must equal the registered model's embedding_dim (05 §3.1): a record can't declare its own size.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "encoding": {
+          "description": "f32le in version 1. A new encoding is additive: older vaults answer RECORD_INVALID until updated (05 §9).",
+          "enum": ["f32le"]
+        }
+      },
+      "required": ["model_sha256", "embedding_dim", "encoding"]
+    },
+    "pose": {
+      "description": "The outline the template was captured against, or null for an unguided capture (05 §3.1, D49). Not an index.",
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "properties": {
+            "rotation": {
+              "description": "Degrees clockwise. Bounded as the metadata's outline_rotation (P: 05 §3.1 gives no bound).",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 359
+            },
+            "scale": {
+              "description": "Drawn size; 1 is full size. Bounded as the metadata's outline_scale (P: 05 §3.1 gives no bound).",
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 4
+            }
+          },
+          "required": ["rotation", "scale"]
+        }
+      ]
+    }
+  }
+}

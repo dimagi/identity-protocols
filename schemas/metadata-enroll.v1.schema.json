@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dimagi/identity-protocols/schemas/metadata-enroll.v1.schema.json",
+  "title": "Metadata document for an enrol, version 1 (metadata-enroll v1)",
+  "description": "The capture and device metadata submitted beside an enrol envelope (05 §4). An allow-list at every level: an unknown field, an out-of-schema value or a duplicate key is META_INVALID. Before this schema applies, the text must be 05 §4's canonical text, at most 16 KiB (schemas/README.md). PersonalID picks this schema when the header's type is 'enroll' (D50, review B1.5). It MUST NOT carry images, templates, hand landmarks or anything else describing hand geometry, names or case data. Types and bounds are proposals (P, 05 §4), to be confirmed with C2b.",
+  "type": "object",
+  "properties": {
+    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
+    "commcare_version": {"$ref": "common.schema.json#/$defs/printable_ascii_64"},
+    "identity_app_version": {"$ref": "common.schema.json#/$defs/printable_ascii_64"},
+    "device": {"$ref": "#/$defs/device"},
+    "model_sha256": {
+      "description": "Informational copy; PersonalID checks it equals the header's (META_MISMATCH).",
+      "$ref": "common.schema.json#/$defs/sha256_hex"
+    },
+    "strategy": {
+      "description": "Informational copy of the record's strategy ID (05 §3).",
+      "$ref": "common.schema.json#/$defs/strategy_id"
+    },
+    "hands": {
+      "description": "Exactly one hand on enrol (D48).",
+      "type": "array",
+      "items": {"$ref": "common.schema.json#/$defs/hand"},
+      "minItems": 1,
+      "maxItems": 1,
+      "uniqueItems": true
+    },
+    "captures": {
+      "description": "One per template, in the record's order.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/capture"},
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "self_consistency": {
+      "description": "The enrolment strategy's on-device consistency figure. A derived score, not a template.",
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "ver", "commcare_version", "identity_app_version", "device", "model_sha256", "strategy", "hands",
+    "captures", "self_consistency"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "device": {
+      "type": "object",
+      "properties": {
+        "manufacturer": {"$ref": "common.schema.json#/$defs/printable_ascii_64"},
+        "model": {"$ref": "common.schema.json#/$defs/printable_ascii_64"},
+        "sdk_int": {"type": "integer", "minimum": 21, "maximum": 99},
+        "abi": {
+          "description": "The ABI the identity app runs as, not the phone's supported list (D49).",
+          "enum": ["armeabi-v7a", "arm64-v8a", "x86", "x86_64"]
+        }
+      },
+      "required": ["manufacturer", "model", "sdk_int", "abi"],
+      "additionalProperties": false
+    },
+    "capture": {
+      "type": "object",
+      "properties": {
+        "hand": {"$ref": "common.schema.json#/$defs/hand"},
+        "attempts": {"type": "integer", "minimum": 1, "maximum": 100},
+        "capture_ms": {
+          "description": "From the capture's first camera frame to the shutter, retakes included.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 600000
+        },
+        "engaged_ms": {"type": "integer", "minimum": 0, "maximum": 600000},
+        "torch": {"type": "boolean"},
+        "outline_rotation": {
+          "description": "With outline_scale, the pose (05 §3.1). Both null for an unguided photo, and null only together (P).",
+          "oneOf": [
+            {"type": "null"},
+            {"type": "integer", "minimum": 0, "maximum": 359}
+          ]
+        },
+        "outline_scale": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "number", "exclusiveMinimum": 0, "maximum": 4}
+          ]
+        },
+        "handedness": {
+          "description": "MediaPipe's label in MediaPipe's casing, verbatim: evidence, not the record's hand.",
+          "enum": ["Left", "Right", null]
+        },
+        "handedness_score": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "number", "minimum": 0, "maximum": 1}
+          ]
+        }
+      },
+      "required": [
+        "hand", "attempts", "capture_ms", "engaged_ms", "torch", "outline_rotation", "outline_scale",
+        "handedness", "handedness_score"
+      ],
+      "additionalProperties": false,
+      "if": {"properties": {"outline_rotation": {"type": "null"}}},
+      "then": {"properties": {"outline_scale": {"type": "null"}}},
+      "else": {"properties": {"outline_scale": {"type": "number"}}}
+    }
+  }
+}

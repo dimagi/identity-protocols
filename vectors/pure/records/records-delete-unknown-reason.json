@@ -1,0 +1,19 @@
+{
+  "id": "records-delete-unknown-reason",
+  "kind": "pure",
+  "group": "records",
+  "description": "A delete reason outside 05 \u00a73.3's list.",
+  "inputs": {
+    "operation": "check_record",
+    "type": "delete",
+    "record": "{\"ver\":1,\"reason\":\"changed_mind\"}",
+    "header_model_sha256": null,
+    "registered_embedding_dim": null
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "RECORD_INVALID"
+    }
+  }
+}

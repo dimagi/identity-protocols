@@ -1,0 +1,35 @@
+{
+  "id": "header-created-at-3-digits",
+  "kind": "pure",
+  "group": "header-rules",
+  "description": "created_at with 3 fractional digits, as producers write: valid.",
+  "inputs": {
+    "operation": "check_context",
+    "header": {
+      "alg": "RSA-OAEP-256",
+      "enc": "A256GCM",
+      "kid": "vlt_test0vt0a00000000000000000:t1",
+      "typ": "identity-action",
+      "cty": "application/json",
+      "ver": 1,
+      "type": "enroll",
+      "action_id": "uk-1-k3f9q2abcd-bfa671ae-88d9-4d83-a5f1-976bb915a52c",
+      "application_id": "app_test0app0a0000000000000000",
+      "vault_key": "uk-1-k3f9q2abcd-2b8d7f10-3abc-4ac6-972a-5b356f2f1d33",
+      "context": {
+        "form_instance_id": "5bdbc7f6-afab-43ff-913e-73d4da6e7729",
+        "case_id": "7e966265-9569-4f9b-83ad-0ebc9cc6b201",
+        "created_at": "2027-01-15T08:55:00.120Z",
+        "consent_ref": "palm-consent-v1"
+      },
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+      "meta_sha256": "075a206d245abcaa799563dec49ca100cb969589ba93739ca4a4532015907736",
+      "attachments": []
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

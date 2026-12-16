@@ -1,0 +1,35 @@
+{
+  "id": "header-created-at-no-fraction",
+  "kind": "pure",
+  "group": "header-rules",
+  "description": "created_at with no fractional digits, as Java's Instant.toString() writes for a whole second: valid.",
+  "inputs": {
+    "operation": "check_context",
+    "header": {
+      "alg": "RSA-OAEP-256",
+      "enc": "A256GCM",
+      "kid": "vlt_test0vt0a00000000000000000:t1",
+      "typ": "identity-action",
+      "cty": "application/json",
+      "ver": 1,
+      "type": "enroll",
+      "action_id": "uk-1-k3f9q2abcd-5b2a4f5a-8a72-441f-a841-d6ddbadad5d3",
+      "application_id": "app_test0app0a0000000000000000",
+      "vault_key": "uk-1-k3f9q2abcd-0ccca301-7ee0-42ce-a518-e67d26211cf3",
+      "context": {
+        "form_instance_id": "56f33283-ce6d-4429-bdd2-976febe6f507",
+        "case_id": "626da8d2-915c-44ad-81e2-70c031a92ce9",
+        "created_at": "2027-01-15T08:55:00Z",
+        "consent_ref": "palm-consent-v1"
+      },
+      "model_sha256": "d0d3c0ef06ba8595dd9633c54fb78666f18c129ac2aef4419f3c1f438abeea1b",
+      "meta_sha256": "dbe5c849c666530d19edf165195f47de7d984a0ebdfd0b44ea56be8198e60b17",
+      "attachments": []
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

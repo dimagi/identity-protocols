@@ -1,0 +1,20 @@
+{
+  "id": "messages-outbox-unknown-type",
+  "kind": "pure",
+  "group": "messages",
+  "description": "An outbox message of unknown type: PersonalID leaves it for the DLQ.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "outbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "entry_purged",
+      "vault_id": "vlt_test0vt0a00000000000000000"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false
+    }
+  }
+}

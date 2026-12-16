@@ -1,0 +1,20 @@
+{
+  "id": "ids-uaid-uppercase",
+  "kind": "pure",
+  "group": "ids",
+  "description": "Uppercase uaid: Crockford base32 here is lowercase only (step 3).",
+  "inputs": {
+    "operation": "parse_id",
+    "id": "uk-1-K3F9Q2ABCD-1b4e28ba-2fa1-41d2-883f-0016d3cca427",
+    "id_schemes": [
+      "uk-1"
+    ]
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "ID_MALFORMED",
+      "step": 3
+    }
+  }
+}
