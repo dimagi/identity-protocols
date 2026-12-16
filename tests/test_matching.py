@@ -1,13 +1,9 @@
-"""The reference matcher, vectors/matching.py, that scenario runners may reuse."""
-
-import sys
+"""The reference matcher that scenario runners may reuse: identity_protocols_vectors.matching."""
 
 import pytest
 
-from support import VECTORS, is_valid
-
-sys.path.insert(0, str(VECTORS))
-import matching  # noqa: E402
+from identity_protocols.schemas import is_valid
+from identity_protocols_vectors import matching
 
 
 @pytest.mark.parametrize("expected,actual,result", [

@@ -12,13 +12,11 @@ import sys
 import pytest
 
 import reference as ref
+from identity_protocols_vectors import FORMAT_VERSION, matching
 from support import (
     REPO, VECTORS, b64u_decode, errors, flagged_codes, is_valid, known_codes, ref_validator, schemas, strategies,
     submission_codes,
 )
-
-sys.path.insert(0, str(VECTORS))
-import matching  # noqa: E402  (vectors/matching.py, the reference matcher)
 
 
 def _load():
@@ -29,7 +27,6 @@ def _load():
 ALL = _load()
 PURE = [v for _, v in ALL if v["kind"] == "pure"]
 SCENARIOS = [v for _, v in ALL if v["kind"] == "scenario"]
-FORMAT_VERSION = 1
 ACCEPTED_HTTP = 202
 FLAGGED_AT_VAULT = flagged_codes("processing", "vault_recheck", "vault_inbox")
 FLAGGED_AT_SUBMISSION = flagged_codes("submission")

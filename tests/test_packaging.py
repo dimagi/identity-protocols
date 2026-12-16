@@ -1,5 +1,5 @@
-"""The wheel carries the library and the schemas and constants it was tested against, and works from
-them alone, with no test data."""
+"""The wheels. The runtime one carries the library and the schemas and constants it was tested against,
+and works from them alone, with no test data. The test-only one carries the vectors and the matcher."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 import identity_protocols
+import identity_protocols_vectors
 from identity_protocols.resources import DATA_DIRS
 
 REPO = Path(__file__).resolve().parents[1]
@@ -58,6 +59,11 @@ def wheel(tmp_path_factory) -> Path:
     return _build(REPO, tmp_path_factory.mktemp("dist"), "identity_protocols")
 
 
+@pytest.fixture(scope="module")
+def vectors_wheel(tmp_path_factory) -> Path:
+    return _build(REPO / "vectors", tmp_path_factory.mktemp("dist"), "identity_protocols_vectors")
+
+
 def test_the_wheel_carries_every_module_and_data_file(wheel):
     names = _names(wheel)
     for module in (REPO / "src" / "identity_protocols").glob("*.py"):
@@ -93,3 +99,32 @@ def test_the_wheel_declares_its_version_python_and_dependencies(wheel):
     assert "Requires-Python: >=3.11" in text
     for dependency in ("cryptography", "jsonschema", "referencing"):
         assert f"Requires-Dist: {dependency}" in text
+
+
+def test_the_vectors_wheel_carries_every_vector_and_the_matcher(vectors_wheel):
+    names = _names(vectors_wheel)
+    assert {"identity_protocols_vectors/__init__.py", "identity_protocols_vectors/matching.py"} <= names
+    data = [p for p in _files(REPO / "vectors") if p.suffix == ".json"]
+    assert data
+    for path in data:
+        assert f"identity_protocols_vectors/_data/{path.relative_to(REPO / 'vectors').as_posix()}" in names, path
+
+
+def test_the_vectors_wheel_works_from_its_own_data(vectors_wheel, tmp_path):
+    root, pure, matched = _probe(vectors_wheel, tmp_path, (
+        "import identity_protocols_vectors as v\n"
+        "from identity_protocols_vectors import matching\n"
+        "print(v.data_dir())\n"
+        "print(len(v.select(kind='pure')))\n"
+        "print(matching.matches({'$in': [1]}, 1))\n"
+    ))
+    assert Path(root) == tmp_path / "identity_protocols_vectors" / "_data"
+    assert int(pure) == len(list((REPO / "vectors" / "pure").rglob("*.json")))
+    assert matched == "True"
+
+
+def test_the_vectors_wheel_is_the_librarys_version(vectors_wheel):
+    """Pin both to the same commit: the vectors are the ones the library was tested against."""
+    assert identity_protocols_vectors.__version__ == identity_protocols.__version__
+    assert vectors_wheel.name.startswith(f"identity_protocols_vectors-{identity_protocols.__version__}-")
+    assert "Requires-Dist" not in _metadata(vectors_wheel)

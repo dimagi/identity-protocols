@@ -7,6 +7,12 @@ resolution-markers = [
     "platform_python_implementation == 'PyPy'",
 ]
 
+[manifest]
+members = [
+    "identity-protocols",
+    "identity-protocols-vectors",
+]
+
 [[package]]
 name = "attrs"
 version = "26.1.0"
@@ -206,6 +212,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "identity-protocols-vectors" },
     { name = "pytest" },
 ]
 
@@ -217,7 +224,14 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=8" }]
+dev = [
+    { name = "identity-protocols-vectors", editable = "vectors" },
+    { name = "pytest", specifier = ">=8" },
+]
+
+[[package]]
+name = "identity-protocols-vectors"
+source = { editable = "vectors" }
 
 [[package]]
 name = "iniconfig"

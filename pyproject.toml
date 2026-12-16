@@ -14,7 +14,14 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pytest>=8",
+    "identity-protocols-vectors",
 ]
+
+[tool.uv.workspace]
+members = ["vectors"]
+
+[tool.uv.sources]
+identity-protocols-vectors = { workspace = true }
 
 [build-system]
 requires = ["hatchling==1.33.0"]
