@@ -1,21 +1,26 @@
 """PR1a's done-check: every vector names its kind and parties, the schemas validate every document in
-it, and its expectations agree with the harness's own cross-checks (tests/reference.py)."""
+it, and its scenarios are consistent, checked with the Python library. test_library_vectors.py runs every
+pure vector through the library."""
 
 from __future__ import annotations
 
-import functools
-import hashlib
 import json
 import subprocess
 import sys
 
 import pytest
 
-import reference as ref
+from identity_protocols.encoding import b64url_decode
+from identity_protocols.envelope import check_context, envelope_sha256, open_envelope, parse_header
+from identity_protocols.errors import ProtocolError
+from identity_protocols.messages import check_command, check_message
+from identity_protocols.metadata import check_metadata
+from identity_protocols.model import check_register_model
+from identity_protocols.records import check_record
+from identity_protocols.schemas import header_stages
 from identity_protocols_vectors import FORMAT_VERSION, matching
 from support import (
-    REPO, VECTORS, b64u_decode, errors, flagged_codes, is_valid, known_codes, ref_validator, schemas, strategies,
-    submission_codes,
+    REPO, VECTORS, errors, flagged_codes, known_codes, schemas, strategies, submission_codes, unwrap_with_test_key,
 )
 
 
@@ -30,32 +35,22 @@ SCENARIOS = [v for _, v in ALL if v["kind"] == "scenario"]
 ACCEPTED_HTTP = 202
 FLAGGED_AT_VAULT = flagged_codes("processing", "vault_recheck", "vault_inbox")
 FLAGGED_AT_SUBMISSION = flagged_codes("submission")
-KNOWN_COMMANDS = set(schemas()["inbox-command.v1"]["$defs"]["known_commands"]["enum"])
 
 
 def _ids(vectors):
     return [v["id"] for v in vectors]
 
 
-def by_operation(op):
-    vectors = [v for v in PURE if v["inputs"]["operation"] == op]
-    assert vectors, op
-    return pytest.mark.parametrize("vector", vectors, ids=_ids(vectors))
-
-
 scenarios = pytest.mark.parametrize("vector", SCENARIOS, ids=_ids(SCENARIOS))
 
 
-@functools.cache
-def transport_private_key() -> bytes:
-    keys = json.loads((VECTORS / "test-keys.json").read_text("utf-8"))["keys"]
-    return b64u_decode(keys["test-transport"]["private_key_pkcs8"])
-
-
-def agrees(got: dict, expected: dict) -> bool:
-    """ok and code must match exactly; any other key the vector lists must match too."""
-    return (got["ok"] == expected["ok"] and got.get("code") == expected.get("code")
-            and all(got.get(k) == v for k, v in expected.items()))
+def outcome(check, *args, **kwargs) -> str | None:
+    """None when the library's check passes, else its code."""
+    try:
+        check(*args, **kwargs)
+    except ProtocolError as e:
+        return e.code
+    return None
 
 
 # --------------------------------------------------------------------------------------------
@@ -146,86 +141,7 @@ def test_no_vector_points_at_notes_outside_the_repo():
 
 
 # --------------------------------------------------------------------------------------------
-# pure vectors, by operation
-
-
-@by_operation("parse_id")
-def test_parse_id(vector):
-    i = vector["inputs"]
-    assert ref.parse_id(i["id"], i["id_schemes"]) == vector["expect"]["library"]
-    assert ref.step1_schema_agrees(i["id"]), "common.schema.json#/$defs/composite_id disagrees with step 1"
-
-
-@by_operation("parse_header")
-def test_parse_header(vector):
-    assert ref.parse_header(vector["inputs"]["envelope"]) == vector["expect"]["library"]
-
-
-@by_operation("check_context")
-def test_check_context(vector):
-    header = vector["inputs"]["header"]
-    for name, _, step in ref.header_stages():
-        if step == 6:
-            assert ref_validator(f"envelope-header.v1.schema.json#/$defs/{name}").is_valid(header), \
-                f"check_context's input must pass parse_header's stages; fails {name}"
-    assert ref.check_context(header) == vector["expect"]["library"]
-
-
-@by_operation("open")
-def test_open(vector):
-    assert ref.open_envelope(vector["inputs"]["envelope"], transport_private_key()) == vector["expect"]["library"]
-
-
-@by_operation("seal")
-def test_seal(vector):
-    i = vector["inputs"]
-    compact = ref.seal(i["protected"], i["plaintext"], b64u_decode(i["cek"]), b64u_decode(i["iv"]), i["encrypted_key"])
-    assert compact == vector["expect"]["library"]["envelope"]
-    opened = ref.open_envelope(compact, transport_private_key())
-    assert opened["ok"] and opened["plaintext"] == i["plaintext"]
-
-
-@by_operation("check_record")
-def test_check_record(vector):
-    i = vector["inputs"]
-    got = ref.check_record(i["type"], i["record"], i["header_model_sha256"], i["registered_embedding_dim"])
-    assert agrees(got, vector["expect"]["library"])
-
-
-@by_operation("check_metadata")
-def test_check_metadata(vector):
-    i = vector["inputs"]
-    assert agrees(ref.check_metadata(i["type"], i["metadata"], i["header"]), vector["expect"]["library"])
-
-
-@by_operation("validate")
-def test_validate(vector):
-    i = vector["inputs"]
-    problems = errors(i["schema"], i["document"])
-    assert (not problems) == vector["expect"]["library"]["ok"], [e.message[:200] for e in problems]
-
-
-@by_operation("check_message")
-def test_check_message(vector):
-    i = vector["inputs"]
-    assert agrees(ref.check_message(i["direction"], i["message"]), vector["expect"]["library"])
-
-
-@by_operation("model_sha256")
-def test_model_sha256(vector):
-    assert agrees(ref.model_sha256(vector["inputs"]["files"]), vector["expect"]["library"])
-
-
-@by_operation("check_model_config")
-def test_check_model_config(vector):
-    assert agrees(ref.check_model_config(vector["inputs"]["model_config"]), vector["expect"]["library"])
-
-
-@by_operation("verify_bundle")
-def test_verify_bundle(vector):
-    i = vector["inputs"]
-    got = ref.verify_bundle(i["config_resource"], i["manifest"], i["files"], i["installed"])
-    assert agrees(got, vector["expect"]["library"])
+# pure vectors
 
 
 def test_manifest_edits_change_bundle_sha256_but_not_model_sha256():
@@ -237,9 +153,8 @@ def test_manifest_edits_change_bundle_sha256_but_not_model_sha256():
 
 
 def test_header_precedence_has_a_vector_for_each_adjacent_pair_of_stages():
-    stages = [code for _, code, _ in ref.header_stages()]
     ids = {v["id"] for v in PURE}
-    assert len(stages) == 7
+    assert len(header_stages()) == 7
     for vid in ("header-precedence-version-before-structure", "header-precedence-version-before-allow-list",
                 "header-precedence-version-before-type",
                 "header-precedence-type-before-attachments", "header-precedence-attachments-before-per-type",
@@ -365,15 +280,16 @@ def test_submissions_are_sound(vector):
             continue
         assert s["submit"]["user"] in users
         request = s["submit"]["request"]
-        opened = ref.open_envelope(request["envelope"], transport_private_key())
-        assert opened["ok"], opened
-        header = opened["header"]
-        context = ref.check_context(header)
-        if not context["ok"]:
+        opened = open_envelope(request["envelope"], unwrap_with_test_key)
+        header = opened.header
+        context = outcome(check_context, header)
+        if context:
             assert expected[i]["code"] in ("ID_NOT_OWNED", "ID_MALFORMED", "ID_SCHEME_UNKNOWN",
                                            "APPLICATION_UNAVAILABLE"), (i, context)
-        assert ref.check_record(header["type"], opened["plaintext"], header.get("model_sha256"), None)["ok"]
-        assert ref.check_metadata(header["type"], request.get("metadata"), header)["ok"]
+        check_record(header["type"], opened.plaintext, header.get("model_sha256"), None)
+        data = request.get("metadata")
+        check_metadata(header["type"], None if data is None else b64url_decode(data),
+                       meta_sha256=header.get("meta_sha256"), model_sha256=header.get("model_sha256"))
 
 
 @scenarios
@@ -385,7 +301,7 @@ def test_personalid_expectations_are_consistent(vector):
     ledger = expect["ledger"]
     for s in expect["steps"]:
         step = vector["steps"][s["step"]]
-        header = ref.parse_header(step["submit"]["request"]["envelope"])["header"]
+        header = parse_header(step["submit"]["request"]["envelope"]).header
         if s["code"] is None:
             assert s["http"] == ACCEPTED_HTTP and s["flagged"] is False
         else:
@@ -394,7 +310,7 @@ def test_personalid_expectations_are_consistent(vector):
         if s["http"] == ACCEPTED_HTTP:
             (sent,) = s["sends"]
             assert sent["type"] == "action" and sent["envelope"] == step["submit"]["request"]["envelope"]
-            assert sent["envelope_sha256"] == hashlib.sha256(sent["envelope"].encode("ascii")).hexdigest()
+            assert sent["envelope_sha256"] == envelope_sha256(sent["envelope"])
             assert sent["action_id"] == header["action_id"] and sent["submitter_uaid"] == users[step["submit"]["user"]]
             assert header["action_id"] in ledger
         elif s["flagged"]:
@@ -409,21 +325,23 @@ def test_personalid_expectations_are_consistent(vector):
 @scenarios
 def test_delivered_commands_agree_with_their_results(vector):
     """A command the vault doesn't know, or whose args or issuer fail inbox-command.v1, is rejected with
-    ARGS_INVALID; register_model's result is the reference's verdict."""
+    ARGS_INVALID; register_model's result is the library's verdict."""
     results = command_results(vector)
     for cmd in deliveries(vector, "command"):
         got = results[cmd["command_id"]]
         assert got["command"] == cmd["command"]
-        if cmd["command"] not in KNOWN_COMMANDS or not is_valid("inbox-command.v1", cmd):
-            assert (got["status"], got["code"]) == ("rejected", "ARGS_INVALID"), cmd["command_id"]
+        code = outcome(check_command, cmd)
+        if code:
+            assert (got["status"], got["code"]) == ("rejected", code), cmd["command_id"]
         elif cmd["command"] == "register_model":
-            verdict = ref.register_model(cmd["args"])
-            if verdict["ok"]:
-                assert got["status"] == "ok"
-                assert got["result"] == {"model_sha256": verdict["model_sha256"],
-                                         "default_threshold": verdict["default_threshold"]}
+            try:
+                model = check_register_model(cmd["args"])
+            except ProtocolError as e:
+                assert (got["status"], got["code"]) == ("rejected", e.code)
             else:
-                assert (got["status"], got["code"]) == ("rejected", verdict["code"])
+                assert got["status"] == "ok"
+                assert got["result"] == {"model_sha256": model.model_sha256,
+                                         "default_threshold": model.default_threshold}
 
 
 @scenarios
@@ -433,23 +351,23 @@ def test_delivered_actions_agree_with_their_results(vector):
     dims = {m["model_sha256"]: m["embedding_dim"] for m in vault.get("models", [])}
     for message in deliveries(vector, "action"):
         code = results.get(message["action_id"], {}).get("code")
-        inbox = ref.check_message("inbox", message)
-        if not inbox["ok"]:
-            assert code == inbox["code"], message["action_id"]
+        inbox = outcome(check_message, "inbox", message)
+        if inbox:
+            assert code == inbox, message["action_id"]
             continue
-        opened = ref.open_envelope(message["envelope"], transport_private_key())
-        if code in ("DECRYPT_FAILED", "ENVELOPE_MALFORMED"):
-            assert opened == {"ok": False, "code": code}
+        try:
+            opened = open_envelope(message["envelope"], unwrap_with_test_key)
+        except ProtocolError as e:
+            assert code == e.code in ("DECRYPT_FAILED", "ENVELOPE_MALFORMED"), message["action_id"]
             continue
-        assert opened["ok"], opened
-        header, record = opened["header"], json.loads(opened["plaintext"])
-        checked = ref.check_record(header["type"], opened["plaintext"], header.get("model_sha256"),
-                                   dims.get(header.get("model_sha256")))
+        header, record = opened.header, json.loads(opened.plaintext)
+        checked = outcome(check_record, header["type"], opened.plaintext, header.get("model_sha256"),
+                          dims.get(header.get("model_sha256")))
         if header["type"] == "delete":
-            assert checked["ok"]
+            assert checked is None
             continue
         accepted = vault["matchers"].get(record["modality"], {}).get(header["type"], [])
-        sound = checked["ok"] and record["strategy"] in accepted
+        sound = checked is None and record["strategy"] in accepted
         assert sound == (code != "RECORD_INVALID"), message["action_id"]
 
 
@@ -459,15 +377,19 @@ def test_vault_results_agree_with_their_actions(vector):
         return
     thresholds = {m["model_sha256"]: m["default_threshold"] for m in vector["inputs"]["vault"]["models"]}
     for cmd in deliveries(vector, "command"):
-        if cmd["command"] == "register_model" and is_valid("inbox-command.v1", cmd):
-            verdict = ref.register_model(cmd["args"])
-            if verdict["ok"]:
-                thresholds.setdefault(verdict["model_sha256"], verdict["default_threshold"])
+        if cmd["command"] == "register_model" and outcome(check_command, cmd) is None:
+            try:
+                model = check_register_model(cmd["args"])
+            except ProtocolError:
+                continue
+            thresholds.setdefault(model.model_sha256, model.default_threshold)
     opened = {}
     for message in deliveries(vector, "action"):
-        result = ref.open_envelope(message["envelope"], transport_private_key())
-        if result["ok"]:
-            opened[message["action_id"]] = (result["header"], json.loads(result["plaintext"]))
+        try:
+            result = open_envelope(message["envelope"], unwrap_with_test_key)
+        except ProtocolError:
+            continue
+        opened[message["action_id"]] = (result.header, json.loads(result.plaintext))
     for _, at, m in vault_outbox(vector):
         if m["type"] in ("command_result", "transport_key_published"):
             assert m.get("processed_at", m.get("published_at")) == at
