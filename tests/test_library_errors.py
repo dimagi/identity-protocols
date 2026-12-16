@@ -29,11 +29,15 @@ def _raised_codes():
 
 
 def test_every_raise_names_its_code_through_the_constants():
-    """A code is ``Code.NAME``, never a bare string, which a typo would turn into an unpublished code."""
+    """A code is ``Code.NAME``, or a header stage's x-code, which ProtocolError checks against Code; never
+    a bare string, which a typo would turn into an unpublished code."""
     raised = list(_raised_codes())
     assert raised
     for module, code in raised:
-        assert code.startswith("Code.") and code.removeprefix("Code.") in Code.__members__, (module, code)
+        if code.startswith("Code."):
+            assert code.removeprefix("Code.") in Code.__members__, (module, code)
+        else:
+            assert (module, code) == ("envelope.py", "stage.code"), "a code passed some other way"
 
 
 def test_an_unpublished_code_is_a_programming_error():
