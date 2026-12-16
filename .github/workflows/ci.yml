@@ -1,8 +1,9 @@
-# Tests on every pull request and on main: the schemas validate every vector, the reference checks
-# agree with them, and the generator's --check confirms no vector was edited by hand or drifted.
+# Tests on every pull request and on main: the Python library passes every vector, the schemas
+# validate every vector, both wheels build and work from their own files, and the generator's --check
+# confirms no vector was edited by hand or drifted.
 #
-# It runs on Python 3.11 and 3.13, the versions connect-id and identity-vault run, since both will
-# install this repo's Python library (PR1b) from a tag.
+# It runs on Python 3.11 and 3.13, the versions connect-id and identity-vault run, since both install
+# this repo's Python library pinned to a commit.
 #
 # Read-only token, no secrets, and the one action pinned by SHA.
 name: ci
