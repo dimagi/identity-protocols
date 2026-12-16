@@ -118,6 +118,12 @@
       "encrypted_key": "VGuZHjOeafn7aw6733GX_W0pK0BZ_sNHzrHTgEI9QqN6SX1R4EXRsrFEtrgj0UjeTQKE_lBNz8lNvFZ_MEdZ-AlANy_a2VvCvwPL7wpqek7AyyPhLCVW2AyyjrmhX-wqScakbCUtFIc7qJmrmhxZFK2gugVXhTZQXAr1POFyGsIfJnpCMlH6XFzE2r7dIdkbp2_6j319TryLUdJ7N135ft_pBy2i0sVPx5krz4UGJjx4ZDGyG7V2T_9-NmoDewDaYn1Y5rwphnXx_Sit_KqluFOgs9zZhukcm3NDh8iYQM58OiDmfD_JctG6LJrkTnRKf2IqDCnDuxai78fWGac9qXWiCQH2Mhhu8iKAd9OYchjEB9g6foxEKijraHhExeJkq8pWtSCBHPt2NNe_t9aBJRovQoWLwDCaJnvzGTgga84sT5uk3bMEUUojB1fDyfq0JApMfaUDkmvln7braYNEQQUtQ3aDNRA0uWPfpW5nxH3fu_SHCh-5ouX8CuvhpNC7",
       "envelope_sha256": "4675335d3b44b4d8455272f702cdd61ed7403b5160d09285d8b62116e6ac3ffc"
     },
+    "envelope/header-nul": {
+      "alg": "RSA-OAEP-256",
+      "cek_sha256": "321288c629ef11ba6370f00dad3534de3b291bad4bf4340574a494b79c62a364",
+      "encrypted_key": "gwCAlfobb5QcXXa2WxmKge8BvrjVf43QIkQyq89Vq-RP9RJewi1OdJXmuATgyq23f9rEAF4nlklqXkcsTcFTfkWwOHwUHZCekzcqloRyXwh3Es4AgV4wCtQsorzaXVfhg6FNPoYRpIKtWmEJcwswOwUSvnZFdqKNTCAw7rXQg-C_q8K9RkQTvw9lhG0Le6tuBbraYQ1xhyb6zRqsi2icdUADOKPzlOekW4w3Vn_e9K7zH9FOwnrpg_1qnl6vmgNLeLZSnbS31c1up5rJWcdT0LOXEcgyveOupKZBnGn8_56ScWihHyIvZuapXx8HWWZS6k-U34-X8roDbzEwosDMJbT_dPFqjBzZtuRzMFt_xRywgthtpHIefX0idXEwrhrIszdmW2l07a6wm_btFnFFzdA2COWasqTjqWZuqGkn74xAHtYBT5otQqE6jyQDkTPRtYFUInei9QBDaBZkDDMAXzjbN5UbRcFTZXBir8R1oOnAS1FXLHoqt9ftCDiHpvk6",
+      "envelope_sha256": "10ae4a7f6d0efe4e4e08ca487c7b3eb8e3c7208247c97dc2e678ee5099bac7db"
+    },
     "envelope/header-overflowed-number": {
       "alg": "RSA-OAEP-256",
       "cek_sha256": "a34293785eb99dd67f9a3d1a91271521d34e7b7be8a5908f56e4b7be864f9709",

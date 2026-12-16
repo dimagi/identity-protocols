@@ -2,8 +2,8 @@
 follow").
 
 Parse every protocol document and queue message with ``loads`` before checking it: a schema can't see a
-duplicate key, NaN, nesting depth or a lone surrogate. The functions in this library that take bytes
-call it themselves.
+duplicate key, NaN, nesting depth, a lone surrogate or NUL. The functions in this library that take
+bytes call it themselves.
 """
 
 from __future__ import annotations
@@ -65,28 +65,31 @@ def _too_deep(text: str, max_depth: int) -> bool:
     return False
 
 
-def _no_lone_surrogates(value) -> None:
-    """Refuse a string holding a lone surrogate, which an escape such as \\ud800 can produce. The nesting
-    bound keeps this walk shallow."""
+def _storable_text(value) -> None:
+    """Refuse a string, key or value, that a store can't hold as text: a lone surrogate, which an escape
+    such as \\ud800 can produce, or NUL, which \\u0000 can. PostgreSQL refuses NUL in text and jsonb, and
+    logs the statement it refused, values and all. The nesting bound keeps this walk shallow."""
     if isinstance(value, str):
         try:
             value.encode("utf-8")
         except UnicodeEncodeError:
             raise ValueError("a lone surrogate") from None
+        if "\x00" in value:
+            raise ValueError("a NUL character")
     elif isinstance(value, dict):
         for key, item in value.items():
-            _no_lone_surrogates(key)
-            _no_lone_surrogates(item)
+            _storable_text(key)
+            _storable_text(item)
     elif isinstance(value, list):
         for item in value:
-            _no_lone_surrogates(item)
+            _storable_text(item)
 
 
 def loads(data: bytes | str):
     """Parse JSON strictly: no duplicate key at any level; no NaN, Infinity or number too large to be
-    finite; at most limits.json's json_max_depth levels of nesting; no lone surrogate; and bytes must be
-    UTF-8 with no byte-order mark. Integers stay ``int`` and anything with a fraction or exponent is a
-    ``float``, so ``1.0`` is never an integer.
+    finite; at most limits.json's json_max_depth levels of nesting; no lone surrogate or NUL in a string
+    or key; and bytes must be UTF-8 with no byte-order mark. Integers stay ``int`` and anything with a
+    fraction or exponent is a ``float``, so ``1.0`` is never an integer.
 
     Raises ``ValueError``, whose message names the problem and never quotes the input."""
     if isinstance(data, bytes):
@@ -104,7 +107,7 @@ def loads(data: bytes | str):
         raise ValueError("not JSON") from None
     except RecursionError:  # a backstop: the nesting bound comes first
         raise ValueError("too deeply nested") from None
-    _no_lone_surrogates(value)
+    _storable_text(value)
     return value
 
 
