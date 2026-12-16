@@ -244,6 +244,10 @@ def pure_vectors(operation: str | None = None) -> list[dict]:
     return [v for v in vectors if operation is None or v["inputs"]["operation"] == operation]
 
 
+def scenario_vectors() -> list[dict]:
+    return [_read(p) for p in sorted((VECTORS / "scenario").rglob("*.json"))]
+
+
 # --- The TEST-ONLY transport key
 
 
