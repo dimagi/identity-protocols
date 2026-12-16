@@ -1,0 +1,16 @@
+{
+  "id": "model-config-overflowed",
+  "kind": "pure",
+  "group": "model-config",
+  "description": "palm_model.json, but default_threshold is 1e999, which a lenient parser reads as infinity: MODEL_INVALID.",
+  "inputs": {
+    "operation": "check_model_config",
+    "model_config": "{\n  \"synthetic\": true,\n  \"note\": \"Synthetic model config for identity-protocols test vectors. Not a real model.\",\n  \"name\": \"synthetic-test-1\",\n  \"embedding_dim\": 512,\n  \"default_threshold\": 1e999,\n  \"thresholds\": [\n    {\n      \"far\": 0.01,\n      \"threshold\": 0.4\n    },\n    {\n      \"far\": 0.001,\n      \"threshold\": 0.5\n    },\n    {\n      \"far\": 0.0001,\n      \"threshold\": 0.6\n    }\n  ]\n}\n"
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "MODEL_INVALID"
+    }
+  }
+}

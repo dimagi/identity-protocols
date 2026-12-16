@@ -1,6 +1,7 @@
 """The reference matcher for scenario expectations (vectors/README.md, 'Matching').
 
-A runner (P2a, V1c) may import this file from a checkout of a tag, or port it. It has no
+A Python runner (P2a, V1c) imports it from the test-only package, as
+``from identity_protocols_vectors import matching``; any other runner may port it. It has no
 dependencies. Schema validation of what a party emits is the runner's, through the `validate`
 callback, because the rule is part of matching: every message a party emits must validate against
 inbox.v1 (PersonalID) or outbox.v1 (the vault), whether or not an expectation names it.

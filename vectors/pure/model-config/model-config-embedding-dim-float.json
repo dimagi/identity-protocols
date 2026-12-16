@@ -1,0 +1,16 @@
+{
+  "id": "model-config-embedding-dim-float",
+  "kind": "pure",
+  "group": "model-config",
+  "description": "embedding_dim written 512.0, which isn't an integer token: MODEL_INVALID.",
+  "inputs": {
+    "operation": "check_model_config",
+    "model_config": "{\n  \"synthetic\": true,\n  \"note\": \"Synthetic model config for identity-protocols test vectors. Not a real model.\",\n  \"name\": \"synthetic-test-1\",\n  \"embedding_dim\": 512.0,\n  \"default_threshold\": 0.5,\n  \"thresholds\": [\n    {\n      \"far\": 0.01,\n      \"threshold\": 0.4\n    },\n    {\n      \"far\": 0.001,\n      \"threshold\": 0.5\n    },\n    {\n      \"far\": 0.0001,\n      \"threshold\": 0.6\n    }\n  ]\n}\n"
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "MODEL_INVALID"
+    }
+  }
+}

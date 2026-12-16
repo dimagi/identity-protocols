@@ -1,0 +1,30 @@
+# TEST ONLY. The identity protocol's test vectors, the TEST-ONLY transport key that opens them, and the
+# reference matcher, as a distribution of their own. PersonalID and the vault add it to their test
+# dependency groups, pinned to the same commit as identity-protocols, never to their runtime
+# dependencies.
+[project]
+name = "identity-protocols-vectors"
+dynamic = ["version"]
+description = "TEST ONLY: the identity protocol's test vectors, their TEST-ONLY transport key and the reference matcher"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "identity_protocols_vectors/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["identity_protocols_vectors"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"index.json" = "identity_protocols_vectors/_data/index.json"
+"test-keys.json" = "identity_protocols_vectors/_data/test-keys.json"
+"pure" = "identity_protocols_vectors/_data/pure"
+"scenario" = "identity_protocols_vectors/_data/scenario"
+
+[tool.hatch.build.targets.sdist]
+include = ["identity_protocols_vectors", "index.json", "test-keys.json", "pure", "scenario", "README.md"]

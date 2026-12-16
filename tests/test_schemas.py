@@ -6,10 +6,9 @@ import pytest
 from jsonschema import Draft202012Validator
 from referencing.exceptions import Unresolvable
 
-from support import (
-    BASE_URI, code_sections, codes, ecma_regex, known_codes, limits, model_constants, ref_validator, registry,
-    schemas, strategies,
-)
+from identity_protocols.resources import limits
+from identity_protocols.schemas import BASE_URI, ecma_regex, is_valid
+from support import code_sections, codes, known_codes, model_constants, registry, schemas, strategies
 
 ALL = sorted(schemas())
 
@@ -54,19 +53,6 @@ def test_patterns_are_portable(name):
             assert not re.search(r"\\[dDwWsSbB]", pattern), f"non-portable escape in {pattern}"
 
 
-def test_trailing_newline_is_refused():
-    """Python's '$' would let a trailing newline through; the harness's validator must not."""
-    check = ref_validator("common.schema.json#/$defs/case_id")
-    assert check.is_valid("abc")
-    assert not check.is_valid("abc\n"), "case_id with a trailing newline passed"
-
-
-def test_an_integer_is_an_integer_token():
-    """schemas/README.md: 1.0 doesn't satisfy 'integer' or ver1, though plain JSON Schema would accept it."""
-    ver = ref_validator("common.schema.json#/$defs/ver1")
-    assert ver.is_valid(1) and not ver.is_valid(1.0) and not ver.is_valid(True)
-
-
 # --- The header's stages (schemas/README.md, 'From schema errors to codes')
 
 
@@ -75,7 +61,7 @@ def test_header_stages_carry_their_codes_in_order():
     names = [entry["$ref"].removeprefix("#/$defs/") for entry in header["allOf"]]
     stages = [header["$defs"][n] for n in names]
     assert [s["x-code"] for s in stages] == [
-        "ENVELOPE_MALFORMED", "UNSUPPORTED_VERSION", "UNSUPPORTED_TYPE", "ATTACHMENTS_NOT_SUPPORTED",
+        "UNSUPPORTED_VERSION", "ENVELOPE_MALFORMED", "UNSUPPORTED_TYPE", "ATTACHMENTS_NOT_SUPPORTED",
         "ENVELOPE_MALFORMED", "CONTEXT_INVALID", "CONSENT_REF_INVALID"]
     steps = [s["x-step"] for s in stages]
     assert steps == sorted(steps) and set(steps) == {6, 10}, "step 6's stages all come before step 10's"
@@ -106,11 +92,10 @@ def test_header_stage_codes_are_known():
 
 
 def test_builtin_strategies_match_the_strategy_pattern():
-    check = ref_validator("common.schema.json#/$defs/strategy_id")
     for modality, actions in strategies()["builtin"].items():
         assert set(actions) == {"enroll", "verify"}, modality
         for strategy in actions.values():
-            assert check.is_valid(strategy), strategy
+            assert is_valid("common", strategy, definition="strategy_id"), strategy
 
 
 def test_schema_bounds_are_the_published_limits():

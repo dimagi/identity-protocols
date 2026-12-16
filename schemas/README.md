@@ -36,14 +36,26 @@ has vectors that fail an implementation that skips it.
   `re` and Java's `java.util.regex` both let `$` match before a final newline, so
   `"case-0001\n"` would pass `^[A-Za-z0-9._-]{1,64}$`. Off-the-shelf validators inherit that:
   the Python `jsonschema` package calls `re.search`. Read a final `$` as `\Z` (Python) or `\z`
-  (Java), as `tests/support.py` does.
+  (Java), as `identity_protocols.schemas.ecma_regex` does.
 - **Portable patterns only.** No `\d`, `\w` or `\s`, whose meaning differs between engines.
-- **Strict JSON.** Refuse duplicate keys at any level, and `NaN`, `Infinity` and `-Infinity`. A
-  schema can't see either. Parse bytes as UTF-8, with no byte-order mark: Python's `json.loads`
-  would otherwise accept a BOM, UTF-16 and UTF-32.
+- **Strict JSON.** A schema can't see any of these, so the parser refuses them, and the document
+  is malformed for its kind (`ENVELOPE_MALFORMED`, `RECORD_INVALID`, `META_INVALID`, `MODEL_INVALID`,
+  `MANIFEST_INVALID` or `MESSAGE_INVALID`):
+  - a duplicate key, at any level;
+  - `NaN`, `Infinity` and `-Infinity`, and a number too large to be finite, such as `1e999`;
+  - nesting deeper than 32 arrays and objects, the outermost counting as 1
+    (`constants/limits.json`'s `json_max_depth`). Check it before parsing, so no parser recurses
+    on hostile input;
+  - a `\u` escape for a lone surrogate (U+D800 to U+DFFF not in a pair), which isn't text;
+  - bytes that aren't UTF-8, or that start with a byte-order mark. Python's `json.loads` would
+    otherwise accept a BOM, UTF-16 and UTF-32.
 - **An integer is an integer token.** `1.0` doesn't satisfy `"type": "integer"`, and so doesn't
   satisfy `ver1` (P). Plain JSON Schema would accept it, and a typed Kotlin reader wouldn't, so the
   parser keeps the difference.
+- **The rules hold in every schema a `$ref` reaches**, not only the one validation starts from.
+  A validator that picks its rules by `$schema` drops them on entering another schema file: the
+  Python `jsonschema` package switches to its stock draft 2020-12 validator there. Give it the
+  schemas without their `$schema` (every one is draft 2020-12), and it keeps its own.
 - **Canonical base64url.** No padding, and the unused bits of the last character are zero. A
   lenient decoder reads two encodings as the same bytes, so one envelope would have two digests (P).
 - **Metadata is canonical text** (05 §4). Before its schema, a metadata document must be: printable
@@ -67,8 +79,8 @@ with any validator, in any language, however it reports errors.
 |---|---|---|---|---|
 | — | (the parser) | `ENVELOPE_TOO_LARGE` | 5 | The compact form is over 192 KiB, checked before anything is parsed |
 | — | (the parser) | `ENVELOPE_MALFORMED` | 6 | Not five parts of canonical base64url; the header isn't strict JSON (above) or isn't an object |
-| 1 | `structure` | `ENVELOPE_MALFORMED` | 6 | A parameter is missing or unlisted (`crit`, `zip`, `jku`, `jwk`, `x5u`, `x5c` included); `alg`, `enc`, `typ` or `cty` is wrong; `context` isn't an object; `kid` or `application_id` isn't in its format (P) |
-| 2 | `version` | `UNSUPPORTED_VERSION` | 6 | `ver` isn't the integer token 1, including `"1"` and `1.0` (P) |
+| 1 | `version` | `UNSUPPORTED_VERSION` | 6 | `ver` is present but isn't the integer token 1, including `"1"` and `1.0` (P). It comes first because the allow-list in `structure` is version 1's (07 §3.3 step 6) |
+| 2 | `structure` | `ENVELOPE_MALFORMED` | 6 | A parameter is missing (`ver` included) or unlisted (`crit`, `zip`, `jku`, `jwk`, `x5u`, `x5c` included); `alg`, `enc`, `typ` or `cty` is wrong; `context` isn't an object; `kid` or `application_id` isn't in its format (P) |
 | 3 | `type` | `UNSUPPORTED_TYPE` | 6 | `type` isn't `enroll`, `verify` or `delete` |
 | 4 | `attachments` | `ATTACHMENTS_NOT_SUPPORTED` | 6 | `attachments` isn't `[]` |
 | 5 | `per_type` | `ENVELOPE_MALFORMED` | 6 | `model_sha256` or `meta_sha256` is missing on an enrol or verify, present on a delete, or not lowercase hex; `context` has a key other than its four |
@@ -122,8 +134,9 @@ The specs left these open. Each is listed here, and the schema's `description` s
 
 - **ID syntax, step 1** (`common#/$defs/composite_id`): "ASCII" is read as printable ASCII without
   spaces.
-- **The header**: a malformed `kid` or `application_id` is `ENVELOPE_MALFORMED`; a non-integer
-  `ver` is `UNSUPPORTED_VERSION`; a missing context value is `CONTEXT_INVALID`.
+- **The header**: a malformed `kid` or `application_id` is
+  `ENVELOPE_MALFORMED`; a non-integer `ver` is `UNSUPPORTED_VERSION`; a missing context value is
+  `CONTEXT_INVALID`.
 - **Results** (`result.v1`): `type` and `vault_key` echo the header whenever the vault could parse
   it, and are `null` only when it couldn't. `verify.pairs` has at most 32 × 32 entries.
 - **Command results** (`outbox-command-result.v1`): `result` is `null` unless `status` is `ok`, and

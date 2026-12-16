@@ -7,6 +7,12 @@ resolution-markers = [
     "platform_python_implementation == 'PyPy'",
 ]
 
+[manifest]
+members = [
+    "identity-protocols",
+    "identity-protocols-vectors",
+]
+
 [[package]]
 name = "attrs"
 version = "26.1.0"
@@ -197,26 +203,35 @@ wheels = [
 
 [[package]]
 name = "identity-protocols"
-version = "0.1.0"
-source = { virtual = "." }
-
-[package.dev-dependencies]
-dev = [
+source = { editable = "." }
+dependencies = [
     { name = "cryptography" },
     { name = "jsonschema" },
-    { name = "pytest" },
     { name = "referencing" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "identity-protocols-vectors" },
+    { name = "pytest" },
+]
+
 [package.metadata]
+requires-dist = [
+    { name = "cryptography", specifier = ">=44" },
+    { name = "jsonschema", specifier = ">=4.23,<5" },
+    { name = "referencing", specifier = ">=0.35" },
+]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "cryptography", specifier = ">=44" },
-    { name = "jsonschema", specifier = ">=4.23" },
+    { name = "identity-protocols-vectors", editable = "vectors" },
     { name = "pytest", specifier = ">=8" },
-    { name = "referencing", specifier = ">=0.35" },
 ]
+
+[[package]]
+name = "identity-protocols-vectors"
+source = { editable = "vectors" }
 
 [[package]]
 name = "iniconfig"
