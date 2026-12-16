@@ -1,0 +1,19 @@
+{
+  "id": "records-delete-lone-surrogate",
+  "kind": "pure",
+  "group": "records",
+  "description": "A delete note holding the escape \\ud800, a lone surrogate, which isn't text and couldn't be stored.",
+  "inputs": {
+    "operation": "check_record",
+    "type": "delete",
+    "record": "{\"ver\":1,\"reason\":\"other\",\"note\":\"\\ud800\"}",
+    "header_model_sha256": null,
+    "registered_embedding_dim": null
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "RECORD_INVALID"
+    }
+  }
+}

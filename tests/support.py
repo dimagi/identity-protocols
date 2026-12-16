@@ -7,6 +7,7 @@ import base64
 import binascii
 import functools
 import json
+import math
 import pathlib
 import re
 
@@ -102,14 +103,64 @@ def _bad_constant(name):
     raise ValueError(f"non-JSON constant {name}")
 
 
+def _finite(token: str) -> float:
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError("a number too large to be finite")
+    return value
+
+
+def _depth(text: str) -> int:
+    """The deepest nesting of arrays and objects, outside strings."""
+    depth = deepest = 0
+    in_string = escaped = False
+    for char in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+        elif char == '"':
+            in_string = True
+        elif char in "[{":
+            depth += 1
+            deepest = max(deepest, depth)
+        elif char in "]}":
+            depth -= 1
+    return deepest
+
+
+def _no_surrogates(value) -> None:
+    if isinstance(value, str):
+        value.encode("utf-8")  # a lone surrogate raises UnicodeEncodeError, a ValueError
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _no_surrogates(key)
+            _no_surrogates(item)
+    elif isinstance(value, list):
+        for item in value:
+            _no_surrogates(item)
+
+
 def strict_loads(data: str | bytes):
-    """Parse JSON refusing duplicate keys at any level, NaN and Infinity. Bytes must be UTF-8 without a
-    byte-order mark: json.loads would otherwise accept a BOM, UTF-16 and UTF-32."""
+    """Parse JSON as schemas/README.md's strict-JSON rule says: no duplicate key at any level; no NaN,
+    Infinity or overflowed number; at most limits.json's json_max_depth levels of nesting; no lone
+    surrogate; and bytes must be UTF-8 without a byte-order mark."""
     if isinstance(data, bytes):
         if data.startswith(b"\xef\xbb\xbf"):
             raise ValueError("byte-order mark")
         data = data.decode("utf-8")  # strict: invalid UTF-8 raises
-    return json.loads(data, object_pairs_hook=_no_duplicates, parse_constant=_bad_constant)
+    if _depth(data) > limits()["json_max_depth"]:
+        raise ValueError("too deeply nested")
+    try:
+        value = json.loads(data, object_pairs_hook=_no_duplicates, parse_constant=_bad_constant,
+                           parse_float=_finite)
+    except RecursionError:
+        raise ValueError("too deeply nested") from None
+    _no_surrogates(value)
+    return value
 
 
 def b64u_decode(s: str) -> bytes:

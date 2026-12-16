@@ -38,9 +38,17 @@ has vectors that fail an implementation that skips it.
   the Python `jsonschema` package calls `re.search`. Read a final `$` as `\Z` (Python) or `\z`
   (Java), as `tests/support.py` does.
 - **Portable patterns only.** No `\d`, `\w` or `\s`, whose meaning differs between engines.
-- **Strict JSON.** Refuse duplicate keys at any level, and `NaN`, `Infinity` and `-Infinity`. A
-  schema can't see either. Parse bytes as UTF-8, with no byte-order mark: Python's `json.loads`
-  would otherwise accept a BOM, UTF-16 and UTF-32.
+- **Strict JSON.** A schema can't see any of these, so the parser refuses them, and the document
+  is malformed for its kind (`ENVELOPE_MALFORMED`, `RECORD_INVALID`, `META_INVALID`, `MODEL_INVALID`,
+  `MANIFEST_INVALID` or `MESSAGE_INVALID`):
+  - a duplicate key, at any level;
+  - `NaN`, `Infinity` and `-Infinity`, and a number too large to be finite, such as `1e999`;
+  - nesting deeper than 32 arrays and objects, the outermost counting as 1
+    (`constants/limits.json`'s `json_max_depth`). Check it before parsing, so no parser recurses
+    on hostile input;
+  - a `\u` escape for a lone surrogate (U+D800 to U+DFFF not in a pair), which isn't text;
+  - bytes that aren't UTF-8, or that start with a byte-order mark. Python's `json.loads` would
+    otherwise accept a BOM, UTF-16 and UTF-32.
 - **An integer is an integer token.** `1.0` doesn't satisfy `"type": "integer"`, and so doesn't
   satisfy `ver1` (P). Plain JSON Schema would accept it, and a typed Kotlin reader wouldn't, so the
   parser keeps the difference.

@@ -219,6 +219,11 @@ def test_model_sha256(vector):
     assert agrees(ref.model_sha256(vector["inputs"]["files"]), vector["expect"]["library"])
 
 
+@by_operation("check_model_config")
+def test_check_model_config(vector):
+    assert agrees(ref.check_model_config(vector["inputs"]["model_config"]), vector["expect"]["library"])
+
+
 @by_operation("verify_bundle")
 def test_verify_bundle(vector):
     i = vector["inputs"]

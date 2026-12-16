@@ -73,7 +73,7 @@
     "operation": {
       "enum": [
         "parse_id", "parse_header", "check_context", "open", "seal", "check_record", "check_metadata",
-        "validate", "check_message", "model_sha256", "verify_bundle"
+        "validate", "check_message", "model_sha256", "verify_bundle", "check_model_config"
       ]
     },
     "b64": {"$ref": "common.schema.json#/$defs/base64url"},
@@ -102,7 +102,8 @@
         {"$ref": "#/$defs/op_validate"},
         {"$ref": "#/$defs/op_check_message"},
         {"$ref": "#/$defs/op_model_sha256"},
-        {"$ref": "#/$defs/op_verify_bundle"}
+        {"$ref": "#/$defs/op_verify_bundle"},
+        {"$ref": "#/$defs/op_check_model_config"}
       ]
     },
     "op_parse_id": {
@@ -451,6 +452,40 @@
                       "model_sha256": {"$ref": "common.schema.json#/$defs/sha256_hex"}
                     },
                     "required": ["ok", "bundle_sha256", "model_sha256"],
+                    "additionalProperties": false
+                  },
+                  {"$ref": "#/$defs/failed"}
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "op_check_model_config": {
+      "if": {"properties": {"inputs": {"properties": {"operation": {"const": "check_model_config"}}}}},
+      "then": {
+        "properties": {
+          "inputs": {
+            "properties": {
+              "operation": true,
+              "model_config": {"description": "palm_model.json's exact text.", "type": "string"}
+            },
+            "required": ["model_config"],
+            "additionalProperties": false
+          },
+          "expect": {
+            "properties": {
+              "library": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "ok": {"const": true},
+                      "default_threshold": {"type": "number"},
+                      "embedding_dim": {"type": "integer", "minimum": 1}
+                    },
+                    "required": ["ok", "default_threshold", "embedding_dim"],
                     "additionalProperties": false
                   },
                   {"$ref": "#/$defs/failed"}

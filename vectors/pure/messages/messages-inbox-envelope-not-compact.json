@@ -1,0 +1,24 @@
+{
+  "id": "messages-inbox-envelope-not-compact",
+  "kind": "pure",
+  "group": "messages",
+  "description": "An inbox action whose envelope isn't five base64url parts.",
+  "inputs": {
+    "operation": "validate",
+    "schema": "inbox.v1",
+    "document": {
+      "ver": 1,
+      "type": "action",
+      "action_id": "uk-1-k3f9q2abcd-3e00a28b-49c0-4440-a57a-b42524127f48",
+      "submitter_uaid": "k3f9q2abcd",
+      "received_at": "2027-01-15T09:01:00.000Z",
+      "envelope_sha256": "fadd45075f53a9b67980647137363bf681d8ed0eeab249f9eae804ed9e9c844a",
+      "envelope": "not an envelope"
+    }
+  },
+  "expect": {
+    "library": {
+      "ok": false
+    }
+  }
+}

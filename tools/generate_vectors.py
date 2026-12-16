@@ -660,6 +660,11 @@ def replace_once(text: str, old: str, new: str) -> str:
 B64_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
 
+def nested(depth: int) -> str:
+    """`depth` empty arrays, one inside the next."""
+    return "[" * depth + "]" * depth
+
+
 def envelopes() -> None:
     g = "envelope"
     enroll = make_action("envelope/enroll", "enroll")
@@ -778,6 +783,23 @@ def envelopes() -> None:
                 "not json", "ENVELOPE_MALFORMED")
     raw_variant("header-not-object", "The protected header is a JSON array, not an object: ENVELOPE_MALFORMED.",
                 '["alg","enc"]', "ENVELOPE_MALFORMED")
+
+    # Hostile JSON (schemas/README.md, "Strict JSON"). 'ver' is the field to nest in: a parser that
+    # skipped the rule would get as far as the version stage and answer UNSUPPORTED_VERSION.
+    raw_variant("header-nesting-32", "'ver' is 31 nested arrays, so the header nests 32 deep, the most "
+                "json_max_depth allows: it parses, and the version stage answers UNSUPPORTED_VERSION.",
+                replace_once(base, '"ver":1,', f'"ver":{nested(31)},'), "UNSUPPORTED_VERSION")
+    raw_variant("header-nesting-33", "'ver' is 32 nested arrays, so the header nests 33 deep, over "
+                "json_max_depth: refused before parsing, ENVELOPE_MALFORMED.",
+                replace_once(base, '"ver":1,', f'"ver":{nested(32)},'), "ENVELOPE_MALFORMED")
+    raw_variant("header-nesting-10000", "'ver' nests 10,000 deep, enough to exhaust a recursive parser's "
+                "stack: refused before parsing, ENVELOPE_MALFORMED, never an exception.",
+                replace_once(base, '"ver":1,', f'"ver":{nested(9999)},'), "ENVELOPE_MALFORMED")
+    raw_variant("header-lone-surrogate", "case_id is the escape \\ud800, a lone surrogate, which isn't text: "
+                "ENVELOPE_MALFORMED at parsing, before step 10 judges the value.",
+                replace_once(base, '"case_id":"', '"case_id":"\\ud800'), "ENVELOPE_MALFORMED")
+    raw_variant("header-overflowed-number", "'ver' is 1e999, which a lenient parser reads as infinity: "
+                "ENVELOPE_MALFORMED.", replace_once(base, '"ver":1,', '"ver":1e999,'), "ENVELOPE_MALFORMED")
 
     parse_header_vector("envelope-four-parts", g, "Four dot-separated parts, not five (the tag is missing): "
                         "ENVELOPE_MALFORMED.", ".".join(p[:4]), fail("ENVELOPE_MALFORMED"))
@@ -1042,6 +1064,21 @@ def records() -> None:
         verify_record("records/verify-two", hands=("left", "right")), {"ok": True})
     vec("not-json", "Plaintext that isn't JSON.", "enroll", "not json", bad)
 
+    # Hostile JSON. Records allow unknown fields, so a field is where an attacker would hide it.
+    e_text = compact_json(e)
+    vec("enroll-nesting-32", "An unknown field of 31 nested arrays, so the record nests 32 deep, the most "
+        "json_max_depth allows: valid, since readers ignore unknown fields.", "enroll",
+        e_text[:-1] + f',"x":{nested(31)}}}', {"ok": True})
+    vec("enroll-nesting-33", "An unknown field of 32 nested arrays: the record nests 33 deep, over "
+        "json_max_depth.", "enroll", e_text[:-1] + f',"x":{nested(32)}}}', bad)
+    vec("delete-nesting-10000", "A delete record with an unknown field nested 10,000 deep. Anyone with the "
+        "public transport key can seal one, and PersonalID can't see it: it must be refused, never raise.",
+        "delete", '{"ver":1,"reason":"other","x":' + nested(9999) + "}", bad)
+    vec("delete-lone-surrogate", "A delete note holding the escape \\ud800, a lone surrogate, which isn't text "
+        "and couldn't be stored.", "delete", '{"ver":1,"reason":"other","note":"\\ud800"}', bad)
+    vec("enroll-overflowed-number", "An unknown field holding 1e999, which a lenient parser reads as infinity.",
+        "enroll", e_text[:-1] + ',"x":1e999}', bad)
+
 
 # --------------------------------------------------------------------------------------------
 # pure: metadata (05 §4)
@@ -1174,6 +1211,59 @@ def metadata() -> None:
     vec("model-mismatch", "The document is canonical, hashes to meta_sha256 and passes its schema, but its "
         "model_sha256 differs from the header's: META_MISMATCH.", "enroll",
         text(enroll, lambda d: d.update(model_sha256=M2.model_sha256)), fail("META_MISMATCH"))
+    deep = e_text[:-1] + f',"x":{nested(4999)}}}'
+    assert len(deep) < MAX_METADATA
+    vec("nesting-5000", "An unknown field nested 5,000 deep: canonical text, under the 16 KiB cap and hashing "
+        "to meta_sha256, yet it would exhaust a recursive parser's stack. Refused, META_INVALID.", "enroll",
+        deep, bad)
+
+
+# --------------------------------------------------------------------------------------------
+# pure: palm_model.json, as register_model's check of it (05 §8)
+
+
+def model_configs() -> None:
+    g = "model-config"
+    config = M1.model_config
+
+    def vec(name, description, text, expect):
+        pure(f"model-config-{name}", g, description, {"operation": "check_model_config", "model_config": text},
+             expect)
+
+    def edit(old, new):
+        return replace_once(config, old, new)
+
+    bad = fail("MODEL_INVALID")
+    vec("valid", "The synthetic bundle's palm_model.json: its default threshold and embedding size.", config,
+        {"ok": True, "default_threshold": M1.threshold, "embedding_dim": DIM})
+    for value, name in (("-1", "minus-1"), ("1", "plus-1")):
+        vec(f"threshold-{name}", f"default_threshold {value}, at the edge of the range: valid.",
+            edit('"default_threshold": 0.5', f'"default_threshold": {value}'),
+            {"ok": True, "default_threshold": int(value), "embedding_dim": DIM})
+    cases = (
+        ("nan", "default_threshold is the token NaN, which isn't JSON", '"default_threshold": NaN'),
+        ("negative-infinity", "default_threshold is -Infinity, which isn't JSON", '"default_threshold": -Infinity'),
+        ("overflowed", "default_threshold is 1e999, which a lenient parser reads as infinity",
+         '"default_threshold": 1e999'),
+        ("huge-integer", "default_threshold is a 400-digit integer, which overflows a float conversion",
+         '"default_threshold": ' + "9" * 400),
+        ("string", "default_threshold is the string \"0.5\"", '"default_threshold": "0.5"'),
+        ("out-of-range", "default_threshold is 1.5, outside -1 to 1", '"default_threshold": 1.5'),
+        ("duplicate", "default_threshold appears twice, so two parsers could read different defaults",
+         '"default_threshold": 0.5,\n  "default_threshold": -1.0'),
+        ("lone-surrogate", "a string holds the escape \\ud800, a lone surrogate, which isn't text",
+         '"default_threshold": 0.5,\n  "label": "\\ud800"'),
+        ("nesting-10000", "an unknown field nests 10,000 deep",
+         '"default_threshold": 0.5,\n  "x": ' + nested(9999)),
+    )
+    for name, what, replacement in cases:
+        vec(name, f"palm_model.json, but {what}: MODEL_INVALID.", edit('"default_threshold": 0.5', replacement), bad)
+    vec("threshold-missing", "palm_model.json with no default_threshold: MODEL_INVALID.",
+        edit('  "default_threshold": 0.5,\n', ''), bad)
+    vec("embedding-dim-missing", "palm_model.json with no embedding_dim: MODEL_INVALID.",
+        edit(f'  "embedding_dim": {DIM},\n', ''), bad)
+    vec("embedding-dim-float", "embedding_dim written 512.0, which isn't an integer token: MODEL_INVALID.",
+        edit(f'"embedding_dim": {DIM},', f'"embedding_dim": {DIM}.0,'), bad)
 
 
 # --------------------------------------------------------------------------------------------
@@ -1517,6 +1607,11 @@ def messages() -> None:
           dict(published, kid=f"{VAULT_B}:t1"), "KID_VAULT_MISMATCH")
     check("schema-invalid", "A message that fails its schema: MESSAGE_INVALID.", "outbox",
           {"ver": 1, "type": "entry_purged", "vault_id": VAULT_A}, "MESSAGE_INVALID")
+    check("inbox-envelope-not-ascii", "An inbox action whose envelope holds a non-ASCII character, so it isn't "
+          "a compact serialization: MESSAGE_INVALID, before any digest is taken.", "inbox",
+          dict(a.inbox(at), envelope=a.envelope.compact[:-1] + "é"), "MESSAGE_INVALID")
+    vec("inbox-envelope-not-compact", "An inbox action whose envelope isn't five base64url parts.", "inbox.v1",
+        dict(a.inbox(at), envelope="not an envelope"), False)
 
 
 def results() -> None:
@@ -2144,7 +2239,7 @@ def dump(obj) -> str:
 
 
 def render() -> dict[str, str]:
-    for build in (ids, envelopes, header_rules, records, metadata, manifests, configs, messages, results,
+    for build in (ids, envelopes, header_rules, records, metadata, model_configs, manifests, configs, messages, results,
                   validation_loop, out_of_order, vault_checks, results_shape):
         build()
     files, index = {}, []

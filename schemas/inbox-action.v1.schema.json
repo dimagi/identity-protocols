@@ -5,10 +5,18 @@
   "description": "PersonalID → vault: one submitted action (07 §6.2). Carries the envelope, the submitter's uaid and PersonalID's received_at; never the metadata or a username. The vault dedups by action_id, and checks what a schema can't: action_id equals the header's (else ACTION_ID_MISMATCH) and envelope_sha256 is the envelope's (else ENVELOPE_SHA256_MISMATCH), both flagged (P; constants/codes.json).",
   "type": "object",
   "properties": {
-    "ver": {"$ref": "common.schema.json#/$defs/ver1"},
-    "type": {"const": "action"},
-    "action_id": {"$ref": "common.schema.json#/$defs/composite_id"},
-    "submitter_uaid": {"$ref": "common.schema.json#/$defs/uaid"},
+    "ver": {
+      "$ref": "common.schema.json#/$defs/ver1"
+    },
+    "type": {
+      "const": "action"
+    },
+    "action_id": {
+      "$ref": "common.schema.json#/$defs/composite_id"
+    },
+    "submitter_uaid": {
+      "$ref": "common.schema.json#/$defs/uaid"
+    },
     "received_at": {
       "description": "PersonalID's receipt time, set once at the first receipt; authoritative (02 §3.2).",
       "$ref": "common.schema.json#/$defs/timestamp"
@@ -18,11 +26,20 @@
       "$ref": "common.schema.json#/$defs/sha256_hex"
     },
     "envelope": {
-      "description": "The JWE compact serialization, unchanged. At most 192 KiB (05 §2; constants/limits.json). The vault parses it itself.",
+      "description": "The JWE compact serialization, unchanged: five base64url parts. At most 192 KiB (05 §2; constants/limits.json). The vault parses it itself.",
       "type": "string",
       "minLength": 1,
-      "maxLength": 196608
+      "maxLength": 196608,
+      "pattern": "^[A-Za-z0-9_-]*(\\.[A-Za-z0-9_-]*){4}$"
     }
   },
-  "required": ["ver", "type", "action_id", "submitter_uaid", "received_at", "envelope_sha256", "envelope"]
+  "required": [
+    "ver",
+    "type",
+    "action_id",
+    "submitter_uaid",
+    "received_at",
+    "envelope_sha256",
+    "envelope"
+  ]
 }

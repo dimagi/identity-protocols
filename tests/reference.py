@@ -242,25 +242,39 @@ def _is_number(x) -> bool:
     return isinstance(x, (int, float)) and not isinstance(x, bool)
 
 
-def register_model(args: dict) -> dict:
-    """The vault's checks of register_model's args, which already passed their schema."""
-    text = args["model_config"]
-    config_hash = next(f["sha256"] for f in args["files"] if f["role"] == "model_config")
-    if sha256_hex(text.encode("utf-8")) != config_hash:
-        return fail("MODEL_INVALID")
+def check_model_config(text: str) -> dict:
+    """palm_model.json as the vault reads it (05 §8): strict JSON, a finite default_threshold within
+    threshold_range, and a positive integer embedding_dim."""
     try:
         config = strict_loads(text.encode("utf-8"))
     except ValueError:
         return fail("MODEL_INVALID")
     low, high = LIMITS["threshold_range"]
     threshold, dim = (config.get(k) if isinstance(config, dict) else None for k in ("default_threshold", "embedding_dim"))
-    if not (_is_number(threshold) and math.isfinite(threshold) and low <= threshold <= high):
+    # Compare before isfinite: a huge integer would overflow it.
+    if not (_is_number(threshold) and low <= threshold <= high and math.isfinite(threshold)):
         return fail("MODEL_INVALID")
     if not (isinstance(dim, int) and not isinstance(dim, bool) and dim >= 1):
         return fail("MODEL_INVALID")
+    return ok(default_threshold=threshold, embedding_dim=dim)
+
+
+def register_model(args: dict) -> dict:
+    """The vault's checks of register_model's args, which already passed their schema."""
+    text = args["model_config"]
+    config_hash = next(f["sha256"] for f in args["files"] if f["role"] == "model_config")
+    try:
+        if sha256_hex(text.encode("utf-8")) != config_hash:
+            return fail("MODEL_INVALID")
+    except UnicodeEncodeError:
+        return fail("MODEL_INVALID")
+    config = check_model_config(text)
+    if not config["ok"]:
+        return config
     if model_sha256(args["files"]).get("model_sha256") != args["model_sha256"]:
         return fail("MODEL_INVALID")
-    return ok(model_sha256=args["model_sha256"], default_threshold=threshold, embedding_dim=dim)
+    return ok(model_sha256=args["model_sha256"], default_threshold=config["default_threshold"],
+              embedding_dim=config["embedding_dim"])
 
 
 def _version(v: str) -> list[int]:

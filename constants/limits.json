@@ -8,6 +8,10 @@
     "value": 2097152,
     "description": "POST identity/actions/'s declared Content-Length, 2 MiB (07 §3.3 step 3). Over it is REQUEST_TOO_LARGE."
   },
+  "json_max_depth": {
+    "value": 32,
+    "description": "The deepest nesting of arrays and objects any protocol JSON may have, the outermost counting as 1. The deepest protocol document has about 5 levels. Deeper is refused before parsing, as malformed for its document (schemas/README.md), so no parser recurses on hostile input."
+  },
   "metadata_max_bytes": {
     "value": 16384,
     "description": "A metadata ver 1 document's size, 16 KiB (05 §4). Over it is META_TOO_LARGE."
