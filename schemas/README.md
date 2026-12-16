@@ -151,7 +151,9 @@ The specs left these open. Each is listed here. A schema's choice is also stated
   it, and are `null` only when it couldn't. `verify.pairs` has at most 32 × 32 entries.
 - **Command results** (`outbox-command-result.v1`): `result` is `null` unless `status` is `ok`, and
   `code` is checked against the same pattern as a result's, not 07 §6.2's closed list, so a new
-  vault code doesn't send the message to the DLQ. An unknown command is answered `ARGS_INVALID`.
+  vault code doesn't send the message to the DLQ. An unknown command is answered `ARGS_INVALID`. A
+  `create_vault` over the vault's daily new-vault cap is answered `RATE_LIMITED`, and PersonalID's
+  admin can retry it later.
 - **Inbox flag codes and command names** are patterns, not closed lists, so a newer PersonalID's
   message still reaches the vault and gets its answer.
 - **Inbox mismatches**: `ACTION_ID_MISMATCH` and `ENVELOPE_SHA256_MISMATCH`, flagged.
