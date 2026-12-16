@@ -22,6 +22,8 @@ class Code(enum.StrEnum):
     CONTEXT_INVALID = "CONTEXT_INVALID"
     CONSENT_REF_INVALID = "CONSENT_REF_INVALID"
     DECRYPT_FAILED = "DECRYPT_FAILED"
+    # Sealed records (05 §3)
+    RECORD_INVALID = "RECORD_INVALID"
 
 
 class ProtocolError(Exception):
