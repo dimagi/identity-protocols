@@ -798,6 +798,9 @@ def envelopes() -> None:
     raw_variant("header-lone-surrogate", "case_id is the escape \\ud800, a lone surrogate, which isn't text: "
                 "ENVELOPE_MALFORMED at parsing, before step 10 judges the value.",
                 replace_once(base, '"case_id":"', '"case_id":"\\ud800'), "ENVELOPE_MALFORMED")
+    raw_variant("header-nul", "case_id holds the escape \\u0000, NUL, which PostgreSQL can't store as text: "
+                "ENVELOPE_MALFORMED at parsing, before step 10 judges the value.",
+                replace_once(base, '"case_id":"', '"case_id":"\\u0000'), "ENVELOPE_MALFORMED")
     raw_variant("header-overflowed-number", "'ver' is 1e999, which a lenient parser reads as infinity: "
                 "ENVELOPE_MALFORMED.", replace_once(base, '"ver":1,', '"ver":1e999,'), "ENVELOPE_MALFORMED")
 
@@ -1076,6 +1079,10 @@ def records() -> None:
         "delete", '{"ver":1,"reason":"other","x":' + nested(9999) + "}", bad)
     vec("delete-lone-surrogate", "A delete note holding the escape \\ud800, a lone surrogate, which isn't text "
         "and couldn't be stored.", "delete", '{"ver":1,"reason":"other","note":"\\ud800"}', bad)
+    vec("delete-nul", "A delete note holding the escape \\u0000, NUL, which PostgreSQL can't store as text.",
+        "delete", '{"ver":1,"reason":"other","note":"a\\u0000b"}', bad)
+    vec("enroll-nul-in-key", "An unknown field whose name is the escape \\u0000, NUL: refused at parsing, though "
+        "readers would ignore the field.", "enroll", e_text[:-1] + ',"\\u0000":1}', bad)
     vec("enroll-overflowed-number", "An unknown field holding 1e999, which a lenient parser reads as infinity.",
         "enroll", e_text[:-1] + ',"x":1e999}', bad)
 
@@ -1253,6 +1260,8 @@ def model_configs() -> None:
          '"default_threshold": 0.5,\n  "default_threshold": -1.0'),
         ("lone-surrogate", "a string holds the escape \\ud800, a lone surrogate, which isn't text",
          '"default_threshold": 0.5,\n  "label": "\\ud800"'),
+        ("nul", "a string holds the escape \\u0000, NUL, which PostgreSQL can't store as text",
+         '"default_threshold": 0.5,\n  "label": "palm\\u0000v1"'),
         ("nesting-10000", "an unknown field nests 10,000 deep",
          '"default_threshold": 0.5,\n  "x": ' + nested(9999)),
     )

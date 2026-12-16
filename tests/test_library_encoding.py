@@ -25,6 +25,10 @@ def nested(depth: int) -> str:
     (b'{"a":1e999}', "a number too large to be finite"),
     (b'{"a":"\\ud800"}', "a lone surrogate"),
     (b'{"\\udfff":1}', "a lone surrogate"),
+    (b'{"a":"x\\u0000y"}', "a NUL character"),
+    (b'{"\\u0000":1}', "a NUL character"),
+    (b'[1,{"a":["ok","\\u0000"]}]', "a NUL character"),
+    (b'{"a":"x\x00y"}', "not JSON"),
     (b'\xef\xbb\xbf{"a":1}', "byte-order mark"),
     ('{"a":1}'.encode("utf-16"), "not UTF-8"),
     (b'{"a":"\xff"}', "not UTF-8"),
@@ -52,6 +56,11 @@ def test_nesting_is_counted_outside_strings():
 
 def test_a_surrogate_pair_is_one_character():
     assert loads(b'"\\ud83d\\ude00"') == "\U0001F600"
+
+
+def test_only_nul_among_control_escapes_is_refused():
+    """PostgreSQL stores the other control characters in text and jsonb."""
+    assert loads(b'{"\\u0001":"\\u001f\\t"}') == {"\x01": "\x1f\t"}
 
 
 def test_loads_keeps_integers_and_floats_apart():

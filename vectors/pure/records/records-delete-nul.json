@@ -1,0 +1,19 @@
+{
+  "id": "records-delete-nul",
+  "kind": "pure",
+  "group": "records",
+  "description": "A delete note holding the escape \\u0000, NUL, which PostgreSQL can't store as text.",
+  "inputs": {
+    "operation": "check_record",
+    "type": "delete",
+    "record": "{\"ver\":1,\"reason\":\"other\",\"note\":\"a\\u0000b\"}",
+    "header_model_sha256": null,
+    "registered_embedding_dim": null
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "RECORD_INVALID"
+    }
+  }
+}

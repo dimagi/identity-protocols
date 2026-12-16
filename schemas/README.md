@@ -47,6 +47,9 @@ has vectors that fail an implementation that skips it.
     (`constants/limits.json`'s `json_max_depth`). Check it before parsing, so no parser recurses
     on hostile input;
   - a `\u` escape for a lone surrogate (U+D800 to U+DFFF not in a pair), which isn't text;
+  - the escape `\u0000`, NUL, in a string or a key. PostgreSQL can't store it in `text` or `jsonb`,
+    and logs the statement it refused with every value in it (P). A NUL written raw is a control
+    character, which JSON refuses anyway;
   - bytes that aren't UTF-8, or that start with a byte-order mark. Python's `json.loads` would
     otherwise accept a BOM, UTF-16 and UTF-32.
 - **An integer is an integer token.** `1.0` doesn't satisfy `"type": "integer"`, and so doesn't
