@@ -1638,6 +1638,45 @@ def messages() -> None:
     vec("inbox-envelope-not-compact", "An inbox action whose envelope isn't five base64url parts.", "inbox.v1",
         dict(a.inbox(at), envelope="not an envelope"), False)
 
+    # parse_message: a body as read from the queue, parsed strictly before check_message. Messages aren't
+    # allow-lists, so an unknown field is where hostile JSON hides from the schema: each refusal below
+    # passes check_message once a lenient parser has read it.
+    def parse(name, description, direction, body, code=None):
+        pure(f"messages-parse-{name}", g, description, {"operation": "parse_message", "direction": direction,
+                                                        "body": body}, fail(code) if code else {"ok": True})
+
+    def with_result_field(value) -> str:
+        return compact_json(dict(ok_result, result=dict(ok_result["result"], x=value)))
+
+    inbox_text, outbox_text = compact_json(a.inbox(at)), compact_json(ok_result)
+    parse("inbox-action", "An inbox action's body, as read from the queue: strict JSON, then check_message.",
+          "inbox", inbox_text)
+    parse("outbox-action-result", "An action_result's body, as read from the queue.", "outbox", outbox_text)
+    parse("outbox-action-result-id-mismatch", "An action_result body whose wrapper names another action than "
+          "its result: parse_message runs check_message's cross-field rules, so ACTION_ID_MISMATCH.", "outbox",
+          compact_json(dict(ok_result, action_id=uk1(UAID_A, "messages/other"))), "ACTION_ID_MISMATCH")
+    parse("not-json", "A body that isn't JSON: MESSAGE_INVALID.", "inbox", "not json", "MESSAGE_INVALID")
+    parse("inbox-nul-in-key", "An inbox action with an unknown field named by the escape \\u0000, NUL, which "
+          "PostgreSQL can't store: MESSAGE_INVALID, though readers would ignore the field.", "inbox",
+          inbox_text[:-1] + ',"\\u0000":1}', "MESSAGE_INVALID")
+    parse("outbox-nul", "An action_result whose result has an unknown field holding the escape \\u0000, NUL: "
+          "MESSAGE_INVALID, before PersonalID stores the result.", "outbox", with_result_field("a\x00b"),
+          "MESSAGE_INVALID")
+    parse("inbox-duplicate-key", "An inbox action naming 'type' twice, with the same value. A lenient parser "
+          "keeps one and the message passes its schema; a duplicate key is MESSAGE_INVALID.", "inbox",
+          replace_once(inbox_text, '"type":"action"', '"type":"action","type":"action"'), "MESSAGE_INVALID")
+    parse("outbox-duplicate-key", "An action_result whose result names 'status' twice, with the same value: "
+          "duplicates are refused at any level, so MESSAGE_INVALID.", "outbox",
+          replace_once(outbox_text, '"status":"ok"', '"status":"ok","status":"ok"'), "MESSAGE_INVALID")
+    parse("inbox-lone-surrogate", "An inbox action with an unknown field holding the escape \\ud800, a lone "
+          "surrogate, which isn't text: MESSAGE_INVALID.", "inbox", inbox_text[:-1] + ',"x":"\\ud800"}',
+          "MESSAGE_INVALID")
+    parse("outbox-lone-surrogate", "An action_result whose result has an unknown field holding the escape "
+          "\\ud800, a lone surrogate: MESSAGE_INVALID.", "outbox", with_result_field("\ud800"), "MESSAGE_INVALID")
+    parse("outbox-nan", "An action_result whose result has an unknown field holding the token NaN, which "
+          "isn't JSON: MESSAGE_INVALID.", "outbox", replace_once(outbox_text, '"result":{', '"result":{"x":NaN,'),
+          "MESSAGE_INVALID")
+
 
 def results() -> None:
     g = "results"

@@ -1,0 +1,17 @@
+{
+  "id": "messages-parse-not-json",
+  "kind": "pure",
+  "group": "messages",
+  "description": "A body that isn't JSON: MESSAGE_INVALID.",
+  "inputs": {
+    "operation": "parse_message",
+    "direction": "inbox",
+    "body": "not json"
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "MESSAGE_INVALID"
+    }
+  }
+}

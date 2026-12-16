@@ -77,13 +77,17 @@ library, is the independent second implementation: both pass the same `pure` vec
 | `records` | `check_record`: a decrypted record against its header and the registered model |
 | `metadata` | `check_metadata`: presence, the size cap, canonical text, `meta_sha256` and the allow-list (05 §4) |
 | `model` | `model_sha256`, `verify_bundle`, `check_model_config` (`palm_model.json`, read strictly) and `check_register_model` (05 §8) |
-| `messages` | `check_message`, the cross-field rules a schema can't state, and `check_command`, the vault's `ARGS_INVALID` rule, to which `check_message` hands an inbox command |
+| `messages` | `parse_message`, which parses a queue body strictly (`MESSAGE_INVALID`) and then runs `check_message`, the cross-field rules a schema can't state; and `check_command`, the vault's `ARGS_INVALID` rule, to which `check_message` hands an inbox command |
 | `errors` | `ProtocolError`, which every refusal raises, and `Code`, every code it carries |
 | `actions` | `ActionType`: enroll, verify and delete |
 | `resources` | The packaged schemas and constants, as copies or read-only views |
 
 Every refusal raises `ProtocolError`, whose `code` is one of `Code`'s; `errors.py` says what its
 message carries and what an error reporter must strip.
+
+**Queue bodies.** Read every queue message with `messages.parse_message(direction, body)`, never
+with another JSON parser followed by `check_message`. A body parsed any other way can carry a
+duplicate key, NaN, a lone surrogate or NUL, which no schema can see.
 
 **No keys (D50; review B1.8).** `open_envelope(compact, unwrap)` takes a callback,
 `unwrap(kid, encrypted_key) -> content key`, which the vault's `local` and `kms` key providers
