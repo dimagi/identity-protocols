@@ -63,6 +63,11 @@ def test_only_nul_among_control_escapes_is_refused():
     assert loads(b'{"\\u0001":"\\u001f\\t"}') == {"\x01": "\x1f\t"}
 
 
+def test_an_escaped_backslash_before_u0000_is_text():
+    """The decoded string is a backslash and five characters, with no NUL in it."""
+    assert loads(b'{"a":"\\\\u0000"}') == {"a": "\\u0000"}
+
+
 def test_loads_keeps_integers_and_floats_apart():
     value = loads(b'{"i":1,"f":1.0,"big":' + b"9" * 400 + b"}")
     assert type(value["i"]) is int and type(value["f"]) is float and type(value["big"]) is int

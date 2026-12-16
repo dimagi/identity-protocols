@@ -1,0 +1,18 @@
+{
+  "id": "records-delete-escaped-backslash-u0000",
+  "kind": "pure",
+  "group": "records",
+  "description": "A delete note holding an escaped backslash, then u0000. The decoded note is those six characters and holds no NUL, so valid: check the decoded text, not the raw text.",
+  "inputs": {
+    "operation": "check_record",
+    "type": "delete",
+    "record": "{\"ver\":1,\"reason\":\"other\",\"note\":\"\\\\u0000\"}",
+    "header_model_sha256": null,
+    "registered_embedding_dim": null
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

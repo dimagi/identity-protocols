@@ -1,0 +1,18 @@
+{
+  "id": "records-delete-control-escapes",
+  "kind": "pure",
+  "group": "records",
+  "description": "A delete note holding the escapes \\u0001 and \\u001f: control characters PostgreSQL stores, so valid. Only NUL is refused.",
+  "inputs": {
+    "operation": "check_record",
+    "type": "delete",
+    "record": "{\"ver\":1,\"reason\":\"other\",\"note\":\"a\\u0001\\u001fb\"}",
+    "header_model_sha256": null,
+    "registered_embedding_dim": null
+  },
+  "expect": {
+    "library": {
+      "ok": true
+    }
+  }
+}

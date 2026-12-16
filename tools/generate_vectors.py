@@ -801,6 +801,9 @@ def envelopes() -> None:
     raw_variant("header-nul", "case_id holds the escape \\u0000, NUL, which PostgreSQL can't store as text: "
                 "ENVELOPE_MALFORMED at parsing, before step 10 judges the value.",
                 replace_once(base, '"case_id":"', '"case_id":"\\u0000'), "ENVELOPE_MALFORMED")
+    raw_variant("header-raw-nul", "case_id holds a raw U+0000 byte, not the escape. A raw control character "
+                "isn't JSON, though some parsers let one through: ENVELOPE_MALFORMED at parsing.",
+                replace_once(base, '"case_id":"', '"case_id":"\x00'), "ENVELOPE_MALFORMED")
     raw_variant("header-overflowed-number", "'ver' is 1e999, which a lenient parser reads as infinity: "
                 "ENVELOPE_MALFORMED.", replace_once(base, '"ver":1,', '"ver":1e999,'), "ENVELOPE_MALFORMED")
 
@@ -1083,6 +1086,13 @@ def records() -> None:
         "delete", '{"ver":1,"reason":"other","note":"a\\u0000b"}', bad)
     vec("enroll-nul-in-key", "An unknown field whose name is the escape \\u0000, NUL: refused at parsing, though "
         "readers would ignore the field.", "enroll", e_text[:-1] + ',"\\u0000":1}', bad)
+    # Where the NUL rule stops, so a port that refuses too much fails too.
+    vec("delete-control-escapes", "A delete note holding the escapes \\u0001 and \\u001f: control characters "
+        "PostgreSQL stores, so valid. Only NUL is refused.", "delete",
+        '{"ver":1,"reason":"other","note":"a\\u0001\\u001fb"}', {"ok": True})
+    vec("delete-escaped-backslash-u0000", "A delete note holding an escaped backslash, then u0000. The decoded "
+        "note is those six characters and holds no NUL, so valid: check the decoded text, not the raw text.",
+        "delete", '{"ver":1,"reason":"other","note":"\\\\u0000"}', {"ok": True})
     vec("enroll-overflowed-number", "An unknown field holding 1e999, which a lenient parser reads as infinity.",
         "enroll", e_text[:-1] + ',"x":1e999}', bad)
 
