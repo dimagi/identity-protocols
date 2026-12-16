@@ -1,10 +1,13 @@
-"""The packaged schemas and constants, found from a source checkout."""
+"""The packaged schemas and constants: found from a source checkout, and handed out as read-only views
+so no caller can change what another sees."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from identity_protocols.resources import constants_dir, data_root, schemas_dir
+import pytest
+
+from identity_protocols.resources import constants_dir, data_root, limits, schemas_dir
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -12,3 +15,10 @@ REPO = Path(__file__).resolve().parents[1]
 def test_a_source_checkout_reads_the_repository_root():
     assert data_root() == REPO
     assert (schemas_dir(), constants_dir()) == (REPO / "schemas", REPO / "constants")
+
+
+def test_limits_are_read_only_with_ranges_as_tuples():
+    lim = limits()
+    with pytest.raises(TypeError):
+        lim["json_max_depth"] = 10_000
+    assert lim["threshold_range"] == (-1, 1) and lim["json_max_depth"] == 32
