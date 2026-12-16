@@ -122,6 +122,56 @@ uv run python tools/generate_vectors.py --check
 regenerated vectors, or a change to a frozen envelope fails. It also builds both wheels and imports
 each from its own files, so a file missing from a package fails too.
 
+## Releasing
+
+A release is a version number set in the packages and a tag on the commit of `main` that carries
+it. Consumers pin that commit (see "Use it"), so a release is how they refer to a change by name.
+
+**When to release.** When a consumer is about to pin a merged change: the vault, PersonalID or the
+Kotlin library. A fix or feature PR doesn't change the version. Changes can wait on `main`, and
+several can go out in one release.
+
+**Which number changes.** The version is `MAJOR.MINOR.PATCH`. While it is `0.x`:
+
+- **The minor** (`0.1.4` → `0.2.0`) when a peer on the previous release would disagree with this one
+  about something a conforming peer sends:
+  - something it accepted is now refused;
+  - something it refused is now valid. The schemas are closed, so this includes any new field,
+    code, command or message type;
+  - a limit, ID scheme or envelope rule changes;
+  - the vectors' `format_version` changes.
+
+  Every party moves to such a release together.
+- **The patch** (`0.1.0` → `0.1.1`) for everything else:
+  - a fix that makes the library do what the schemas and specs already say, including refusing input
+    no conforming peer sends (0.1.1 refuses NUL characters);
+  - new vectors for existing rules;
+  - changes to the library alone;
+  - docs.
+
+A message's `ver` and a schema's `.v1` are the wire format's own versions. They change only with a
+new wire format, which is always a minor release. `1.0.0` waits until the protocol is settled past
+the PoC; from then, a change that needs every party to move bumps the major.
+
+**How to release.**
+
+1. On a branch from `main`, set `__version__` to the new version in both
+   `src/identity_protocols/__init__.py` and `vectors/identity_protocols_vectors/__init__.py`. Do it
+   in one commit, `chore(release): set the version to X.Y.Z`, with nothing else in it.
+   `tests/test_packaging.py` fails if the two packages' versions differ.
+2. Open a PR, have it reviewed and merge it with a merge commit.
+3. Tag the merge commit with an annotated tag, and push the tag:
+
+   ```bash
+   git fetch origin
+   git tag -a vX.Y.Z <merge commit SHA> -m "identity-protocols X.Y.Z: <what changed since the last release>"
+   git push origin vX.Y.Z
+   ```
+
+4. Consumers pin the merge commit's full SHA, with the tag beside it in a comment.
+
+A tag is never moved or reused. A mistake gets a new patch release.
+
 ## Related repos
 
 - [connect-id](https://github.com/dimagi/connect-id): the PersonalID server.
