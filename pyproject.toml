@@ -1,22 +1,40 @@
 [project]
 name = "identity-protocols"
-version = "0.1.0"
-description = "Wire formats, JSON Schemas and test vectors for PersonalID Identity Services"
+dynamic = ["version"]
+description = "The identity action protocol for PersonalID Identity Services: schemas and the Python library"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
-
-[dependency-groups]
-dev = [
+# jsonschema is capped below 5: the validator extends its draft 2020-12 validator and type checker.
+dependencies = [
     "cryptography>=44",
-    "jsonschema>=4.23",
-    "pytest>=8",
+    "jsonschema>=4.23,<5",
     "referencing>=0.35",
 ]
 
-[tool.uv]
-# PR1a ships schemas, constants and vectors only. PR1b adds the Python package.
-package = false
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/identity_protocols/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/identity_protocols"]
+
+# The schemas and constants live at the repository root, where every implementation reads them. The
+# wheel carries copies inside the package, so one install pinned to a commit brings the library and the
+# data it was tested against. The vectors stay out: they carry a TEST-ONLY key.
+[tool.hatch.build.targets.wheel.force-include]
+"schemas" = "identity_protocols/_data/schemas"
+"constants" = "identity_protocols/_data/constants"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "schemas", "constants", "README.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
