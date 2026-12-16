@@ -1,0 +1,40 @@
+"""The codes this library refuses with, and the one exception that carries them."""
+
+from __future__ import annotations
+
+import enum
+
+
+class Code(enum.StrEnum):
+    """Every code this library raises. Each is in constants/codes.json (a test checks); a caller compares
+    ``error.code`` with these rather than with its own copies of the strings."""
+
+    # The ID loop (05 §1.3)
+    ID_MALFORMED = "ID_MALFORMED"
+    ID_SCHEME_UNKNOWN = "ID_SCHEME_UNKNOWN"
+    ID_NOT_OWNED = "ID_NOT_OWNED"
+
+
+class ProtocolError(Exception):
+    """A refusal, with the protocol's code.
+
+    The message is the code alone (an ``IdError`` adds its step), so the exception's text carries nothing
+    of the input. Its traceback's frames still hold the input as local variables, so an error reporter
+    such as Sentry must strip them (08 §7). Code that raises it while handling another exception, which
+    may quote the input, raises it ``from None``.
+    """
+
+    def __init__(self, code: Code | str):
+        self.code = Code(code)  # an unknown code is a programming error: ValueError
+        super().__init__(self.code.value)
+
+
+class IdError(ProtocolError):
+    """A refusal from the ID loop, with the loop step that refused (05 §1.3)."""
+
+    def __init__(self, code: Code | str, step: int):
+        super().__init__(code)
+        self.step = step
+
+    def __str__(self) -> str:
+        return f"{self.code} (step {self.step})"

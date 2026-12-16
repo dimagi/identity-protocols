@@ -225,3 +225,15 @@ def flagged_codes(*sections: str) -> set[str]:
 
 def submission_codes() -> dict[str, dict]:
     return {c["code"]: c for c in code_sections()["submission"]["codes"]}
+
+
+# --- The vectors, read from the checkout
+
+
+def _read(path: pathlib.Path) -> dict:
+    return json.loads(path.read_text("utf-8"))
+
+
+def pure_vectors(operation: str | None = None) -> list[dict]:
+    vectors = [_read(p) for p in sorted((VECTORS / "pure").rglob("*.json"))]
+    return [v for v in vectors if operation is None or v["inputs"]["operation"] == operation]
