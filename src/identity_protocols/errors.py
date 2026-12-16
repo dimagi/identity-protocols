@@ -24,6 +24,11 @@ class Code(enum.StrEnum):
     DECRYPT_FAILED = "DECRYPT_FAILED"
     # Sealed records (05 §3)
     RECORD_INVALID = "RECORD_INVALID"
+    # Metadata (05 §4)
+    META_MISSING = "META_MISSING"
+    META_TOO_LARGE = "META_TOO_LARGE"
+    META_INVALID = "META_INVALID"
+    META_MISMATCH = "META_MISMATCH"
 
 
 class ProtocolError(Exception):
