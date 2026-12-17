@@ -5,7 +5,6 @@
   "description": "After a compromise, t1 is retired as of PersonalID's retired_at, and the vault publishes t2. An action PersonalID received before retired_at is processed normally, however late it arrives; one received at or after it is KEY_RETIRED (D35).",
   "requires": {
     "vault": [
-      "V1b",
       "V1c"
     ]
   },

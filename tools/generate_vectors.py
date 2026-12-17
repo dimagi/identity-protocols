@@ -2246,7 +2246,7 @@ def vault_checks() -> None:
                                                                                                     "new_kid": KID_A2})),
                                      vault_step(1, ok_enroll(before, t(11))),
                                      vault_step(2, rejected(after, t(12), "KEY_RETIRED"))],
-                                    entries=[entry(before)])}, {"vault": ["V1b", "V1c"]})
+                                    entries=[entry(before)])}, {"vault": ["V1c"]})
 
     noticed = make_action("vault/flag/enroll", "enroll", uaid=UAID_B)
     notice = flag("ID_COLLISION", noticed, t(1), UAID_B, flag_id=uuid4_of("vault/flag/flag"),
