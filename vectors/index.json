@@ -1462,13 +1462,13 @@
       "path": "pure/messages/messages-inbox-command-register-model.json"
     },
     {
-      "id": "messages-inbox-command-retire-transport-key",
+      "id": "messages-inbox-command-rotate-transport-key",
       "kind": "pure",
       "group": "messages",
       "parties": [
         "library"
       ],
-      "path": "pure/messages/messages-inbox-command-retire-transport-key.json"
+      "path": "pure/messages/messages-inbox-command-rotate-transport-key.json"
     },
     {
       "id": "messages-inbox-create-vault-by-admin",
@@ -1579,13 +1579,13 @@
       "path": "pure/messages/messages-inbox-register-model-two-roles.json"
     },
     {
-      "id": "messages-inbox-retire-transport-key-by-client",
+      "id": "messages-inbox-rotate-transport-key-by-client",
       "kind": "pure",
       "group": "messages",
       "parties": [
         "library"
       ],
-      "path": "pure/messages/messages-inbox-retire-transport-key-by-client.json"
+      "path": "pure/messages/messages-inbox-rotate-transport-key-by-client.json"
     },
     {
       "id": "messages-inbox-unknown-command",
@@ -1696,13 +1696,13 @@
       "path": "pure/messages/messages-outbox-command-result-rejected-with-result.json"
     },
     {
-      "id": "messages-outbox-command-result-retire-transport-key",
+      "id": "messages-outbox-command-result-rotate-transport-key",
       "kind": "pure",
       "group": "messages",
       "parties": [
         "library"
       ],
-      "path": "pure/messages/messages-outbox-command-result-retire-transport-key.json"
+      "path": "pure/messages/messages-outbox-command-result-rotate-transport-key.json"
     },
     {
       "id": "messages-outbox-command-result-unknown-command",

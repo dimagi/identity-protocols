@@ -52,10 +52,10 @@
     },
     {
       "if": {
-        "properties": {"status": {"const": "ok"}, "command": {"const": "retire_transport_key"}},
+        "properties": {"status": {"const": "ok"}, "command": {"const": "rotate_transport_key"}},
         "required": ["status", "command"]
       },
-      "then": {"properties": {"result": {"$ref": "#/$defs/result_retire_transport_key"}}}
+      "then": {"properties": {"result": {"$ref": "#/$defs/result_rotate_transport_key"}}}
     },
     {
       "if": {
@@ -86,7 +86,7 @@
       },
       "required": ["tombstoned", "pre_tombstoned"]
     },
-    "result_retire_transport_key": {
+    "result_rotate_transport_key": {
       "type": "object",
       "properties": {
         "retired_kid": {"$ref": "common.schema.json#/$defs/transport_kid"},

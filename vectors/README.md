@@ -170,7 +170,7 @@ expectations check. A runner skips a scenario until those units have landed.
     `HAND_MISMATCH`; and checking `embedding_dim` against the registered model.
   - **V1d:** deletes of existing entries, with the device case check, and admin `delete_entry`
     commands.
-  - **V1b:** publishing a new transport key on `retire_transport_key`. 04 names no vault unit for
+  - **V1b:** publishing a new transport key on `rotate_transport_key`. 04 names no vault unit for
     retirement; 07 §6.5 gives `KEY_RETIRED` to V1c.
 
 ## The test key
