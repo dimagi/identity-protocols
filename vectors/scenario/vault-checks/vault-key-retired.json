@@ -5,7 +5,6 @@
   "description": "After a compromise, t1 is retired as of PersonalID's retired_at, and the vault publishes t2. An action PersonalID received before retired_at is processed normally, however late it arrives; one received at or after it is KEY_RETIRED (D35).",
   "requires": {
     "vault": [
-      "V1b",
       "V1c"
     ]
   },
@@ -54,7 +53,7 @@
         "ver": 1,
         "type": "command",
         "command_id": "3256cd7e-f22a-4825-82c8-77dca3d0afbe",
-        "command": "retire_transport_key",
+        "command": "rotate_transport_key",
         "issued_at": "2027-01-15T09:10:00.000Z",
         "issued_by": {
           "kind": "personalid_admin",
@@ -115,7 +114,7 @@
               "ver": 1,
               "type": "command_result",
               "command_id": "3256cd7e-f22a-4825-82c8-77dca3d0afbe",
-              "command": "retire_transport_key",
+              "command": "rotate_transport_key",
               "status": "ok",
               "code": null,
               "processed_at": "2027-01-15T09:10:00.000Z",

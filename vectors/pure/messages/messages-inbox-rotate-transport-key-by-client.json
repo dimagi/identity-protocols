@@ -1,16 +1,16 @@
 {
-  "id": "messages-inbox-retire-transport-key-by-client",
+  "id": "messages-inbox-rotate-transport-key-by-client",
   "kind": "pure",
   "group": "messages",
-  "description": "retire_transport_key issued by an identity_client: Connect provisions only (07 \u00a76.2, 'Who may issue what').",
+  "description": "rotate_transport_key issued by an identity_client: Connect provisions only (07 \u00a76.2, 'Who may issue what').",
   "inputs": {
     "operation": "validate",
     "schema": "inbox.v1",
     "document": {
       "ver": 1,
       "type": "command",
-      "command_id": "39c18e91-ec87-4d9d-b699-5d45e917f7c3",
-      "command": "retire_transport_key",
+      "command_id": "ec2ed2d0-080c-43c1-9e72-214dd9ac30bf",
+      "command": "rotate_transport_key",
       "issued_at": "2027-01-15T09:01:00.000Z",
       "issued_by": {
         "kind": "identity_client",

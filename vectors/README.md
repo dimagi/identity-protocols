@@ -164,14 +164,13 @@ expectations check. A runner skips a scenario until those units have landed.
   the inbox sends, `DUPLICATE` replays, `VAULT_UNAVAILABLE` and flag notices are P2b's (07 §3.3
   steps 13–14).
 - **The vault: V1c, and sometimes more.** V1c runs the worker, parking and pre-tombstones, the
-  stub matcher and the vault's own checks. Its stub reports the seeded model's default as
-  `threshold`, so V1c can run the results-shape vector for left samples.
+  stub matcher and the vault's own checks. It also runs `rotate_transport_key` in full: `KEY_RETIRED`,
+  and publishing `t<n+1>` (04 V1c). Its stub reports the seeded model's default as `threshold`, so
+  V1c can run the results-shape vector for left samples.
   - **V2:** `register_model` and its strictness; the unregistered-model wait; `MODEL_MISMATCH`;
     `HAND_MISMATCH`; and checking `embedding_dim` against the registered model.
   - **V1d:** deletes of existing entries, with the device case check, and admin `delete_entry`
     commands.
-  - **V1b:** publishing a new transport key on `retire_transport_key`. 04 names no vault unit for
-    retirement; 07 §6.5 gives `KEY_RETIRED` to V1c.
 
 ## The test key
 

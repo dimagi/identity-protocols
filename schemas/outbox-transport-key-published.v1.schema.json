@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/dimagi/identity-protocols/schemas/outbox-transport-key-published.v1.schema.json",
   "title": "Outbox message: transport_key_published",
-  "description": "Vault → PersonalID: a new transport public key (07 §6.3), after create_vault or retire_transport_key. PersonalID creates the TransportKey, storing signature verbatim, and activates the vault. Applied once per kid.",
+  "description": "Vault → PersonalID: a new transport public key (07 §6.3), after create_vault or rotate_transport_key. PersonalID creates the TransportKey, storing signature verbatim, and activates the vault. Applied once per kid.",
   "type": "object",
   "properties": {
     "ver": {"$ref": "common.schema.json#/$defs/ver1"},
@@ -25,7 +25,7 @@
     },
     "published_at": {"$ref": "common.schema.json#/$defs/timestamp"},
     "command_id": {
-      "description": "The create_vault or retire_transport_key command that caused it.",
+      "description": "The create_vault or rotate_transport_key command that caused it.",
       "$ref": "common.schema.json#/$defs/uuid4"
     }
   },

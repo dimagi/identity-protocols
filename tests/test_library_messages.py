@@ -75,7 +75,7 @@ def test_an_unparseable_envelope_passes_for_parse_header_to_report():
 
 
 def test_the_known_commands():
-    assert known_commands() == {"create_vault", "register_application", "delete_entry", "retire_transport_key",
+    assert known_commands() == {"create_vault", "register_application", "delete_entry", "rotate_transport_key",
                                 "register_model"}
 
 

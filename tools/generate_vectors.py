@@ -1499,7 +1499,7 @@ COMMAND_RESULTS = {
     "create_vault": {"kid": KID_A},
     "register_application": {},
     "delete_entry": {"tombstoned": True, "pre_tombstoned": False},
-    "retire_transport_key": {"retired_kid": KID_A, "new_kid": KID_A2},
+    "rotate_transport_key": {"retired_kid": KID_A, "new_kid": KID_A2},
     "register_model": {"model_sha256": M1.model_sha256, "default_threshold": M1.threshold},
 }
 
@@ -1523,7 +1523,7 @@ def messages() -> None:
         "register_application": {"vault_id": VAULT_A, "application_id": APP_B, "id_schemes": ["uk-1"]},
         "delete_entry": {"vault_id": VAULT_A, "application_id": APP_A, "vault_key": a.vault_key,
                          "reason": "consent_withdrawn"},
-        "retire_transport_key": {"vault_id": VAULT_A, "kid": KID_A, "retired_at": at},
+        "rotate_transport_key": {"vault_id": VAULT_A, "kid": KID_A, "retired_at": at},
         "register_model": M1.register_args(),
     }
     built = {}
@@ -1564,7 +1564,7 @@ def messages() -> None:
     two_roles["files"] = two_roles["files"][:2]
     vec("inbox-register-model-two-roles", "register_model naming only two of the three model roles.", "inbox.v1",
         dict(built["register_model"], args=two_roles), False)
-    for name in ("delete_entry", "retire_transport_key"):
+    for name in ("delete_entry", "rotate_transport_key"):
         vec(f"inbox-{name.replace('_', '-')}-by-client", f"{name} issued by an identity_client: Connect provisions "
             "only (07 §6.2, 'Who may issue what').", "inbox.v1", dict(built[name], issued_by=CLIENT), False)
     vec("inbox-register-model-by-client", "register_model issued by an identity_client: valid, as the follow-on of "
@@ -2231,21 +2231,22 @@ def vault_checks() -> None:
              {"vault": vault_expect([vault_step(0, ok_enroll(ec, t(1))), vault_step(1, rejected(dc, t(2), "CASE_MISMATCH"))],
                                     entries=[entry(ec)], flagged=[flagged(dc, "CASE_MISMATCH")])}, {"vault": ["V1c", "V1d"]})
 
-    retire = command("retire_transport_key", {"vault_id": VAULT_A, "kid": KID_A, "retired_at": t(10)}, "vault/retire", t(10))
+    # Labelled 'vault/retire': the envelopes below are frozen under that label (tools/frozen.json).
+    rotate = command("rotate_transport_key", {"vault_id": VAULT_A, "kid": KID_A, "retired_at": t(10)}, "vault/retire", t(10))
     before = make_action("vault/retire/before", "enroll")
     after = make_action("vault/retire/after", "enroll")
     published = {"ver": 1, "type": "transport_key_published", "vault_id": VAULT_A, "kid": KID_A2, "alg": "RSA-OAEP-256",
                  "public_key": {"$type": "string"}, "signature": None, "published_at": t(10),
-                 "command_id": retire["command_id"]}
+                 "command_id": rotate["command_id"]}
     scenario("vault-key-retired", g, "After a compromise, t1 is retired as of PersonalID's retired_at, and the vault "
              "publishes t2. An action PersonalID received before retired_at is processed normally, however late it "
              "arrives; one received at or after it is KEY_RETIRED (D35).",
-             vault_inputs(), [deliver(t(10), retire), deliver(t(11), before.inbox(t(5))), deliver(t(12), after.inbox(t(12)))],
-             {"vault": vault_expect([vault_step(0, published, command_result(retire, t(10), result={"retired_kid": KID_A,
+             vault_inputs(), [deliver(t(10), rotate), deliver(t(11), before.inbox(t(5))), deliver(t(12), after.inbox(t(12)))],
+             {"vault": vault_expect([vault_step(0, published, command_result(rotate, t(10), result={"retired_kid": KID_A,
                                                                                                     "new_kid": KID_A2})),
                                      vault_step(1, ok_enroll(before, t(11))),
                                      vault_step(2, rejected(after, t(12), "KEY_RETIRED"))],
-                                    entries=[entry(before)])}, {"vault": ["V1b", "V1c"]})
+                                    entries=[entry(before)])}, {"vault": ["V1c"]})
 
     noticed = make_action("vault/flag/enroll", "enroll", uaid=UAID_B)
     notice = flag("ID_COLLISION", noticed, t(1), UAID_B, flag_id=uuid4_of("vault/flag/flag"),
