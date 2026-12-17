@@ -1,0 +1,16 @@
+{
+  "id": "envelope-header-raw-nul",
+  "kind": "pure",
+  "group": "envelope",
+  "description": "case_id holds a raw U+0000 byte, not the escape. A raw control character isn't JSON, though some parsers let one through: ENVELOPE_MALFORMED at parsing.",
+  "inputs": {
+    "operation": "parse_header",
+    "envelope": "eyJhbGciOiJSU0EtT0FFUC0yNTYiLCJlbmMiOiJBMjU2R0NNIiwia2lkIjoidmx0X3Rlc3QwdnQwYTAwMDAwMDAwMDAwMDAwMDAwOnQxIiwidHlwIjoiaWRlbnRpdHktYWN0aW9uIiwiY3R5IjoiYXBwbGljYXRpb24vanNvbiIsInZlciI6MSwidHlwZSI6ImVucm9sbCIsImFjdGlvbl9pZCI6InVrLTEtazNmOXEyYWJjZC02ZWQyNDIyMS0wYWM5LTRhMDYtOWFkNy0xYjQzY2U0NzQ2NzciLCJhcHBsaWNhdGlvbl9pZCI6ImFwcF90ZXN0MGFwcDBhMDAwMDAwMDAwMDAwMDAwMCIsInZhdWx0X2tleSI6InVrLTEtazNmOXEyYWJjZC04MTBhMzM0NS1hNDE5LTQ3NDAtOTNlOS03NGEzYWQ0YTY5ZTUiLCJjb250ZXh0Ijp7ImZvcm1faW5zdGFuY2VfaWQiOiIxNzdmNDg3Yi1kYTcxLTRhMjYtYmM5OC0zZTlmY2ZjNGUxNDgiLCJjYXNlX2lkIjoiAGZkNDg1ZjVkLWMzNzYtNDg0NS1hNDBmLTY0MjhkNzJhMmE5YyIsImNyZWF0ZWRfYXQiOiIyMDI3LTAxLTE1VDA4OjU1OjAwLjAwMFoiLCJjb25zZW50X3JlZiI6InBhbG0tY29uc2VudC12MSJ9LCJtb2RlbF9zaGEyNTYiOiJkMGQzYzBlZjA2YmE4NTk1ZGQ5NjMzYzU0ZmI3ODY2NmYxOGMxMjlhYzJhZWY0NDE5ZjNjMWY0MzhhYmVlYTFiIiwibWV0YV9zaGEyNTYiOiI3OGE4NGYzMTdlZWI0Y2Y3OTNjNmM3NjljNjRiNWIzY2JmYTc2MjRkYjc5NDY3M2M4OWRkYjMzNzQzYzczYTNkIiwiYXR0YWNobWVudHMiOltdfQ.o0IZfvEOUXj8PniGCs1TnAFwi_dHztc8xWQQx6szkNzQdDx8XPXO9nc7npyIRwu4RHps2hrSHnGLDsLQKb1P76MITCncpwMGWRwXC8c2_AG6AcrO4eNkte9H4CJl0cfYRS_pdDksREmDOnSihBO5p2P9rvGPvyZvUjU4IhF56nHJWJRZVFVz9_E4VfMsWVBu8pKeNilLHYiGbuAq6-i_v8c1_7qVIkDL8VQs70NYfSvO4-NepNyVIVj_6y5yixWuqYt5JL34gElxPv7Otan0Ssu82CUPiMVe93rRkFEUGmpog8LOqdd4LdeGVUgC3u5LeI6SQcX51lIVogNt64C0Gfa3kC3f8PZ7wEK9DqnpZ7OiuPq2fPThcygwYOIHa1AXrkrjMs58Y3Y7wnohwgdkVaKyAhZxFE9yC9mI254wxYzcv4QOctpqe-SE12Hd6oEecpCLuGAUkbb-qS997EPjhxHSTGjwvgepz4rEc9Keb5PwHUqWiImyxhx2tUNIY8Du.2and7-7uSF5i1grA.VCDC37mjox0CjCXTX79IA76SUJ-m83PBR_U.ZSdHPZEQC-a85ZfNG4VazA"
+  },
+  "expect": {
+    "library": {
+      "ok": false,
+      "code": "ENVELOPE_MALFORMED"
+    }
+  }
+}

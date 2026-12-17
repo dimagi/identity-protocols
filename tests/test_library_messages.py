@@ -1,16 +1,19 @@
-"""Queue messages: check_command against every command the vault scenarios deliver, and check_message
-against every inbox action they deliver."""
+"""Queue messages: check_command against every command the vault scenarios deliver, check_message
+against every inbox action they deliver, and parse_message on bodies as read from a queue."""
 
 from __future__ import annotations
+
+import json
 
 import pytest
 
 from identity_protocols.envelope import envelope_sha256
 from identity_protocols.errors import ProtocolError
-from identity_protocols.messages import check_command, check_message, known_commands
+from identity_protocols.messages import check_command, check_message, known_commands, parse_message
 from support import pure_vectors, scenario_vectors
 
 MESSAGES = {v["id"]: v["inputs"]["message"] for v in pure_vectors("check_message")}
+INBOX_ACTION_TEXT = json.dumps(MESSAGES["messages-check-inbox-action"])
 
 
 def _delivered(kind):
@@ -79,3 +82,25 @@ def test_the_known_commands():
 def test_check_message_refuses_an_unknown_direction():
     with pytest.raises(ValueError):
         check_message("sideways", {})
+
+
+@pytest.mark.parametrize("encode", [str, lambda text: text.encode("utf-8")], ids=["str", "bytes"])
+def test_parse_message_returns_the_checked_message(encode):
+    assert parse_message("inbox", encode(INBOX_ACTION_TEXT)) == MESSAGES["messages-check-inbox-action"]
+
+
+@pytest.mark.parametrize("body", [
+    b"\xef\xbb\xbf" + INBOX_ACTION_TEXT.encode(),
+    INBOX_ACTION_TEXT.encode("utf-16"),
+    INBOX_ACTION_TEXT[:-1] + ', "x": "\\u0000"}',
+], ids=["byte-order-mark", "utf-16", "nul"])
+def test_parse_message_refuses_what_the_strict_parser_refuses_and_quotes_nothing(body):
+    with pytest.raises(ProtocolError) as raised:
+        parse_message("inbox", body)
+    assert (raised.value.code, str(raised.value)) == ("MESSAGE_INVALID", "MESSAGE_INVALID")
+    assert raised.value.__cause__ is None and raised.value.__suppress_context__
+
+
+def test_parse_message_refuses_an_unknown_direction_before_parsing():
+    with pytest.raises(ValueError, match="direction"):
+        parse_message("sideways", b"not json")

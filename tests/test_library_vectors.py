@@ -58,6 +58,11 @@ def check_message(i):
     return {}
 
 
+def parse_message(i):
+    messages.parse_message(i["direction"], i["body"])
+    return {}
+
+
 def model_sha256(i):
     return {"model_sha256": model.model_sha256(i["files"]), "hashed_text": model.model_hashed_text(i["files"])}
 
@@ -77,7 +82,7 @@ def verify_bundle(i):
 OPERATIONS = {
     "parse_id": parse_id, "parse_header": parse_header, "check_context": check_context, "open": open_,
     "seal": seal, "check_record": check_record, "check_metadata": check_metadata, "check_message": check_message,
-    "model_sha256": model_sha256, "check_model_config": check_model_config, "verify_bundle": verify_bundle,
+    "parse_message": parse_message, "model_sha256": model_sha256, "check_model_config": check_model_config, "verify_bundle": verify_bundle,
 }
 VECTORS = pure_vectors()
 

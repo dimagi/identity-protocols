@@ -66,13 +66,14 @@
     ]
   },
   "command": {
-    "description": "A command_result's code on 'rejected' (07 §6.2; P). ARGS_INVALID also answers a command name the vault doesn't know (P), and a command its issuer may not send (07 §6.2's 'Who may issue what').",
+    "description": "A command_result's code on 'rejected' (07 §6.2; P). ARGS_INVALID also answers a command name the vault doesn't know (P), and a command its issuer may not send (07 §6.2's 'Who may issue what'). RATE_LIMITED answers a create_vault over the vault's daily new-vault cap; PersonalID's admin can retry later (P; D51).",
     "codes": [
       {"code": "VAULT_UNKNOWN"},
       {"code": "APPLICATION_UNKNOWN"},
       {"code": "ARGS_INVALID"},
       {"code": "KEY_UNKNOWN"},
-      {"code": "MODEL_INVALID"}
+      {"code": "MODEL_INVALID"},
+      {"code": "RATE_LIMITED"}
     ]
   },
   "bundle": {

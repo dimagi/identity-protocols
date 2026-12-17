@@ -1,17 +1,38 @@
-"""Queue messages (07 §6.2-§6.4): the rules a schema can't state, and the vault's command check.
+"""Queue messages (07 §6.2-§6.4): the strict parse, the rules a schema can't state, and the vault's
+command check.
 
-Parse a message with ``encoding.loads`` before checking it: a schema can't see a duplicate key.
+Read every queue body with ``parse_message``. A schema can't see a duplicate key, NaN, a lone surrogate
+or NUL, and a body parsed any other way can carry them. ``check_message`` and ``check_command`` take a
+message ``encoding.loads`` has already parsed.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
 
+from .encoding import loads
 from .envelope import envelope_sha256, parse_header
 from .errors import Code, ProtocolError
 from .schemas import is_valid, schema
 
 DIRECTIONS = ("inbox", "outbox")
+
+
+def parse_message(direction: str, body: bytes | str) -> dict:
+    """Parse a queue message's body with the strict parser, check it with ``check_message`` and return
+    it. Every consumer of a queue runs this on each body it reads, so no message skips the parser.
+
+    Raises ``ProtocolError``: MESSAGE_INVALID when the body isn't strict JSON (schemas/README.md), with
+    nothing of the body in it; then ``check_message``'s codes. ``ValueError`` for an unknown
+    direction."""
+    if direction not in DIRECTIONS:
+        raise ValueError(f"direction is one of {DIRECTIONS}")
+    try:
+        message = loads(body)
+    except ValueError:
+        raise ProtocolError(Code.MESSAGE_INVALID) from None
+    check_message(direction, message)
+    return message
 
 
 def check_message(direction: str, message: Mapping) -> None:

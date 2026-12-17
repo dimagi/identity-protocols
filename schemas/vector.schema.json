@@ -73,7 +73,7 @@
     "operation": {
       "enum": [
         "parse_id", "parse_header", "check_context", "open", "seal", "check_record", "check_metadata",
-        "validate", "check_message", "model_sha256", "verify_bundle", "check_model_config"
+        "validate", "check_message", "parse_message", "model_sha256", "verify_bundle", "check_model_config"
       ]
     },
     "b64": {"$ref": "common.schema.json#/$defs/base64url"},
@@ -101,6 +101,7 @@
         {"$ref": "#/$defs/op_check_metadata"},
         {"$ref": "#/$defs/op_validate"},
         {"$ref": "#/$defs/op_check_message"},
+        {"$ref": "#/$defs/op_parse_message"},
         {"$ref": "#/$defs/op_model_sha256"},
         {"$ref": "#/$defs/op_verify_bundle"},
         {"$ref": "#/$defs/op_check_model_config"}
@@ -356,6 +357,23 @@
               "message": {"type": "object"}
             },
             "required": ["direction", "message"],
+            "additionalProperties": false
+          },
+          "expect": {"properties": {"library": {"oneOf": [{"$ref": "#/$defs/passed"}, {"$ref": "#/$defs/failed"}]}}}
+        }
+      }
+    },
+    "op_parse_message": {
+      "if": {"properties": {"inputs": {"properties": {"operation": {"const": "parse_message"}}}}},
+      "then": {
+        "properties": {
+          "inputs": {
+            "properties": {
+              "operation": true,
+              "direction": {"enum": ["inbox", "outbox"]},
+              "body": {"description": "The message's exact text, as read from the queue.", "type": "string"}
+            },
+            "required": ["direction", "body"],
             "additionalProperties": false
           },
           "expect": {"properties": {"library": {"oneOf": [{"$ref": "#/$defs/passed"}, {"$ref": "#/$defs/failed"}]}}}

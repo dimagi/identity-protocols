@@ -65,10 +65,11 @@ def _too_deep(text: str, max_depth: int) -> bool:
     return False
 
 
-def _storable_text(value) -> None:
-    """Refuse a string, key or value, that a store can't hold as text: a lone surrogate, which an escape
-    such as \\ud800 can produce, or NUL, which \\u0000 can. PostgreSQL refuses NUL in text and jsonb, and
-    logs the statement it refused, values and all. The nesting bound keeps this walk shallow."""
+def _require_storable_text(value) -> None:
+    """Refuse a string, key or value, that a store can't hold as text: one holding a lone surrogate (an
+    escape such as \\ud800 makes one) or NUL (U+0000). PostgreSQL can't store NUL in text or jsonb, so
+    the write would fail; with default logging settings, it also logs the failed statement, which can
+    carry the values. The nesting bound keeps this walk shallow."""
     if isinstance(value, str):
         try:
             value.encode("utf-8")
@@ -78,11 +79,11 @@ def _storable_text(value) -> None:
             raise ValueError("a NUL character")
     elif isinstance(value, dict):
         for key, item in value.items():
-            _storable_text(key)
-            _storable_text(item)
+            _require_storable_text(key)
+            _require_storable_text(item)
     elif isinstance(value, list):
         for item in value:
-            _storable_text(item)
+            _require_storable_text(item)
 
 
 def loads(data: bytes | str):
@@ -90,6 +91,9 @@ def loads(data: bytes | str):
     finite; at most limits.json's json_max_depth levels of nesting; no lone surrogate or NUL in a string
     or key; and bytes must be UTF-8 with no byte-order mark. Integers stay ``int`` and anything with a
     fraction or exponent is a ``float``, so ``1.0`` is never an integer.
+
+    To keep a document in a jsonb column, store the value this returns, never the original text: it
+    reads a number such as ``1e-16384`` as 0.0, but jsonb refuses that text.
 
     Raises ``ValueError``, whose message names the problem and never quotes the input."""
     if isinstance(data, bytes):
@@ -107,7 +111,7 @@ def loads(data: bytes | str):
         raise ValueError("not JSON") from None
     except RecursionError:  # a backstop: the nesting bound comes first
         raise ValueError("too deeply nested") from None
-    _storable_text(value)
+    _require_storable_text(value)
     return value
 
 

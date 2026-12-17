@@ -166,6 +166,20 @@ def test_seal_refuses_a_header_that_would_be_refused():
     assert raised.value.code == "ENVELOPE_MALFORMED"
 
 
+@pytest.mark.parametrize("change", [
+    lambda h: {"action_id": h["action_id"] + "\x00"},
+    lambda h: {"vault_key": h["vault_key"] + "\ud800"},
+    lambda h: {"ver": float("nan")},
+], ids=["nul", "lone-surrogate", "nan"])
+def test_seal_refuses_a_header_whose_json_parse_header_would_refuse(change):
+    """parse_header's strict parser refuses these before any stage judges a value, so seal does too."""
+    header = _header()
+    header |= change(header)
+    with pytest.raises(ProtocolError) as raised:
+        seal(header, b"{}", transport_public_spki())
+    assert raised.value.code == "ENVELOPE_MALFORMED"
+
+
 def test_seal_refuses_a_key_that_isnt_rsa_3072():
     small = rsa.generate_private_key(public_exponent=65537, key_size=2048).public_key()
     with pytest.raises(ValueError):

@@ -178,17 +178,24 @@ def seal(header: Mapping, plaintext: bytes, public_key: rsa.RSAPublicKey | bytes
     """Seal a record under a transport public key (RSA-3072, or its SubjectPublicKeyInfo DER), with a
     fresh random content key and IV.
 
-    The header must pass every header stage, so ``parse_header`` and ``check_context`` accept what this
-    seals. The ID loop, the kid and the application_id are still the receiver's to check.
+    The header's JSON must pass the strict parser, and the header every header stage, in
+    ``parse_header``'s order, so ``parse_header`` and ``check_context`` accept what this seals. The ID
+    loop, the kid and the application_id are still the receiver's to check.
 
-    Raises ``ProtocolError`` with the first failing stage's code, or ENVELOPE_TOO_LARGE; and
-    ``ValueError`` for a key that isn't RSA-3072."""
+    Raises ``ProtocolError``: ENVELOPE_MALFORMED for a header the strict parser would refuse, such as
+    one holding NUL, a lone surrogate or NaN; then the first failing stage's code, or
+    ENVELOPE_TOO_LARGE. ``ValueError`` for a key that isn't RSA-3072."""
+    try:
+        header_json = dumps_compact(dict(header))
+        loads(header_json)
+    except ValueError:
+        raise ProtocolError(Code.ENVELOPE_MALFORMED) from None
     _raise_first_failing_stage(header)
     key = load_der_public_key(public_key) if isinstance(public_key, (bytes, bytearray)) else public_key
     if not isinstance(key, rsa.RSAPublicKey) or key.key_size != TRANSPORT_KEY_BITS:
         raise ValueError("a transport key is RSA-3072")
     cek, iv = os.urandom(CEK_BYTES), os.urandom(IV_BYTES)
-    compact = _seal_with(b64url_encode(dumps_compact(dict(header)).encode("ascii")), plaintext, cek=cek, iv=iv,
+    compact = _seal_with(b64url_encode(header_json.encode("ascii")), plaintext, cek=cek, iv=iv,
                          encrypted_key=key.encrypt(cek, OAEP_SHA_256))
     if len(compact) > limits()["envelope_max_chars"]:
         raise ProtocolError(Code.ENVELOPE_TOO_LARGE)
